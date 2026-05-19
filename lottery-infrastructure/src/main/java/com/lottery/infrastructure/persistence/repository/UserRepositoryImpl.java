@@ -26,7 +26,11 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public void save(User user) {
-        userMapper.insert(toDO(user));
+        try {
+            userMapper.insert(toDO(user));
+        } catch (org.springframework.dao.DuplicateKeyException e) {
+            // 用户已存在，幂等忽略
+        }
     }
 
     @Override
