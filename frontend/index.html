@@ -324,6 +324,7 @@ let state = { balance: 0, streak: 0, todaySigned: false };
 // ========== Toast ==========
 function toast(msg, type='info'){
   const t = document.getElementById('toast');
+  if(!t) return;
   t.textContent = msg; t.className = 'toast ' + type;
   requestAnimationFrame(() => t.classList.add('show'));
   setTimeout(() => t.classList.remove('show'), 3000);
@@ -333,81 +334,106 @@ function toast(msg, type='info'){
 function navigate(page){
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
-  document.getElementById('page-' + page).classList.add('active');
-  document.querySelector(`nav a[data-page="${page}"]`).classList.add('active');
-  loadPage(page);
+  const targetPage = document.getElementById('page-' + page);
+  const navLink = document.querySelector(`nav a[data-page="${page}"]`);
+  if(targetPage) targetPage.classList.add('active');
+  if(navLink) navLink.classList.add('active');
+  // Load async - don't block UI
+  setTimeout(() => loadPage(page), 50);
 }
+
 // ========== API Helper ==========
 async function api(method, path, body){
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
   try{
-    const opt = {method, headers:{'Content-Type':'application/json'}};
+    const opt = {method, headers:{'Content-Type':'application/json'}, signal: controller.signal};
     if(body) opt.body = JSON.stringify(body);
     const r = await fetch(API + path, opt);
     const d = await r.json();
     if(d.code !== 200) throw new Error(d.message || '请求失败');
     return d.data;
   }catch(e){
+    if(e.name === 'AbortError') throw new Error('请求超时');
     if(e.message !== '积分不足') toast(e.message, 'error');
     throw e;
+  }finally{
+    clearTimeout(timeout);
+  }
+}
+
+// ========== Safe Fetch with Timeout ==========
+async function safeApi(method, path, body, defaultVal){
+  try{
+    return await api(method, path, body);
+  }catch(e){
+    return defaultVal;
   }
 }
 
 // ========== Page Loaders ==========
 async function loadPage(page){
   try{
-    // Ensure user exists
-    await api('POST','/api/v1/user',{userId:USER_ID,nickname:'Frontend_User'}).catch(()=>{});
+    await safeApi('POST','/api/v1/user',{userId:USER_ID,nickname:'Frontend_User'}, null);
     if(page === 'dashboard') await loadDashboard();
     else if(page === 'signin') await loadSignIn();
     else if(page === 'lottery') await loadLottery();
     else if(page === 'account') await loadAccount();
     else if(page === 'rebate') await loadRebate();
-  }catch(e){/*silent*/}
+  }catch(e){
+    // Show error in page content
+    const el = document.querySelector('#page-' + page + ' .section, #page-' + page + ' .loading');
+    if(el) el.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted)"><p style="font-size:40px;margin-bottom:12px">⚠️</p><p>加载失败，请检查后端是否可用</p><button class="btn btn-secondary btn-sm" onclick="navigate(\''+page+'\')" style="margin-top:16px">重新加载</button></div>';
+  }
 }
 
 async function loadDashboard(){
   const [balance, signinStatus, drawResult, txs] = await Promise.all([
-    api('GET',`/api/v1/account/balance?userId=${USER_ID}`).catch(()=>({balance:0,version:0})),
-    api('GET',`/api/v1/signin/status?userId=${USER_ID}`).catch(()=>({todaySigned:false,consecutiveDays:0,nextIsBonusDay:false})),
-    api('GET',`/api/v1/lottery/guarantee/status?userId=${USER_ID}&activityId=ACT_TEST_001`).catch(()=>({currentCount:0,currentThreshold:50})),
-    api('GET',`/api/v1/account/transactions?userId=${USER_ID}&limit=5`).catch(()=>[])
+    safeApi('GET',`/api/v1/account/balance?userId=${USER_ID}`, null, {balance:0,version:0}),
+    safeApi('GET',`/api/v1/signin/status?userId=${USER_ID}`, null, {todaySigned:false,consecutiveDays:0,nextIsBonusDay:false}),
+    safeApi('GET',`/api/v1/lottery/guarantee/status?userId=${USER_ID}&activityId=ACT_TEST_001`, null, {currentCount:0,currentThreshold:50}),
+    safeApi('GET',`/api/v1/account/transactions?userId=${USER_ID}&limit=5`, null, [])
   ]);
-  state.balance = balance.balance || 0;
-  state.streak = signinStatus.consecutiveDays || 0;
-  state.todaySigned = signinStatus.todaySigned || false;
-  document.getElementById('dash-stats').innerHTML = `
+  state.balance = (balance && balance.balance) || 0;
+  state.streak = (signinStatus && signinStatus.consecutiveDays) || 0;
+  state.todaySigned = (signinStatus && signinStatus.todaySigned) || false;
+  const dashEl = document.getElementById('dash-stats');
+  if(dashEl) dashEl.innerHTML = `
     <div class="stat-card"><div class="glow"></div><div class="label">积分余额</div><div class="value">${state.balance}</div><div class="sub">可用积分</div></div>
-    <div class="stat-card"><div class="glow"></div><div class="label">连续签到</div><div class="value">${state.streak}</div><div class="sub">${signinStatus.todaySigned ? '今日已签' : '今日未签'}</div></div>
-    <div class="stat-card"><div class="glow"></div><div class="label">保底进度</div><div class="value">${drawResult.currentCount}/${drawResult.currentThreshold}</div><div class="sub">距保底还需 ${Math.max(0,drawResult.currentThreshold - drawResult.currentCount)} 次</div></div>
-    <div class="stat-card"><div class="glow"></div><div class="label">中奖记录</div><div class="value">${txs.filter(t=>t.type==='LOTTERY_RETURN').length}</div><div class="sub">本次会话</div></div>
+    <div class="stat-card"><div class="glow"></div><div class="label">连续签到</div><div class="value">${state.streak}</div><div class="sub">${state.todaySigned ? '今日已签' : '今日未签'}</div></div>
+    <div class="stat-card"><div class="glow"></div><div class="label">保底进度</div><div class="value">${drawResult?drawResult.currentCount+'/'+drawResult.currentThreshold:'-'}</div><div class="sub">${drawResult?'距保底还需 '+Math.max(0,(drawResult.currentThreshold||50)-(drawResult.currentCount||0))+' 次':''}</div></div>
+    <div class="stat-card"><div class="glow"></div><div class="label">中奖记录</div><div class="value">${(txs&&Array.isArray(txs))?txs.filter(t=>t&&t.type==='LOTTERY_RETURN').length:0}</div><div class="sub">流水记录</div></div>
   `;
-  document.getElementById('dash-recent').innerHTML = txs.length ? `
+  const recentEl = document.getElementById('dash-recent');
+  if(recentEl) recentEl.innerHTML = (txs && txs.length) ? `
     <table class="data-table"><thead><tr><th>类型</th><th>金额</th><th>时间</th></tr></thead><tbody>
-    ${txs.map(t => `<tr><td><span class="tag">${typeLabel(t.type)}</span></td><td style="color:${t.amount>0?'var(--green)':'var(--red)'}">${t.amount>0?'+':''}${t.amount}</td><td style="color:var(--text-muted);font-size:13px">${formatTime(t.createdAt)}</td></tr>`).join('')}
-    </tbody></table>` : '<p style="color:var(--text-muted)">暂无记录</p>';
+    ${txs.map(t => t ? `<tr><td><span class="tag">${typeLabel(t.type)}</span></td><td style="color:${t.amount>0?'var(--green)':'var(--red)'}">${t.amount>0?'+':''}${t.amount}</td><td style="color:var(--text-muted);font-size:13px">${formatTime(t.createdAt)}</td></tr>` : '').join('')}
+    </tbody></table>` : '<p style="color:var(--text-muted);text-align:center;padding:20px">暂无交易记录</p>';
 }
 
 async function loadSignIn(){
-  const s = await api('GET',`/api/v1/signin/status?userId=${USER_ID}`).catch(()=>({todaySigned:false,consecutiveDays:0,nextIsBonusDay:false}));
-  state.todaySigned = s.todaySigned;
-  state.streak = s.consecutiveDays;
+  const s = await safeApi('GET',`/api/v1/signin/status?userId=${USER_ID}`, null, {todaySigned:false,consecutiveDays:0,nextIsBonusDay:false});
+  state.todaySigned = (s && s.todaySigned) || false;
+  state.streak = (s && s.consecutiveDays) || 0;
   const dots = Array.from({length:7},(_,i)=>`
-    <div class="streak-dot ${i < s.consecutiveDays ? 'done' : (i === s.consecutiveDays && !s.todaySigned ? 'today' : '')}">
-      ${i < s.consecutiveDays ? '✓' : (i+1)}
+    <div class="streak-dot ${i < state.streak ? 'done' : (i === state.streak && !state.todaySigned ? 'today' : '')}">
+      ${i < state.streak ? '✓' : (i+1)}
     </div>`).join('');
-  document.getElementById('signin-content').innerHTML = `
+  const el = document.getElementById('signin-content');
+  if(!el) return;
+  el.innerHTML = `
     <div class="signin-grid">
       <div class="signin-status">
         <p style="color:var(--text-secondary);margin-bottom:8px">签到连续记录</p>
         <div class="streak-bar">${dots}</div>
         <p style="font-size:13px;color:var(--text-muted);margin-top:12px">
-          ${s.todaySigned ? '✅ 今日已签到' : '💡 今日还未签到'}
-          ${s.nextIsBonusDay ? '<br>🎉 下次签到将触发双倍积分！' : ''}
+          ${state.todaySigned ? '✅ 今日已签到' : '💡 今日还未签到'}
+          ${(s&&s.nextIsBonusDay) ? '<br>🎉 下次签到将触发双倍积分！' : ''}
         </p>
       </div>
       <div class="signin-cta">
-        <button class="btn btn-primary btn-draw" onclick="doSignIn()" ${s.todaySigned ? 'disabled' : ''}>
-          ${s.todaySigned ? '✓ 已签到' : '☀️ 立即签到'}
+        <button class="btn btn-primary btn-draw" onclick="doSignIn()" ${state.todaySigned ? 'disabled' : ''}>
+          ${state.todaySigned ? '✓ 已签到' : '☀️ 立即签到'}
         </button>
         <div class="points-badge">每次签到 +10 积分 · 连续5天双倍</div>
       </div>
@@ -416,6 +442,7 @@ async function loadSignIn(){
 
 async function doSignIn(){
   const btn = document.querySelector('#signin-content .btn');
+  if(!btn) return;
   btn.disabled = true; btn.textContent = '⏳ 签到中...';
   try{
     const r = await api('POST','/api/v1/signin',{userId:USER_ID});
@@ -423,16 +450,18 @@ async function doSignIn(){
     await loadSignIn();
     await loadDashboard();
   }catch(e){
-    btn.disabled = false; btn.textContent = '☀️ 立即签到';
+    if(btn) { btn.disabled = false; btn.textContent = '☀️ 立即签到'; }
   }
 }
 
 async function loadLottery(){
   const [gc, pool] = await Promise.all([
-    api('GET',`/api/v1/lottery/guarantee/status?userId=${USER_ID}&activityId=ACT_TEST_001`).catch(()=>({currentCount:0,currentThreshold:50})),
-    api('GET',`/api/v1/account/balance?userId=${USER_ID}`).catch(()=>({balance:0}))
+    safeApi('GET',`/api/v1/lottery/guarantee/status?userId=${USER_ID}&activityId=ACT_TEST_001`, null, {currentCount:0,currentThreshold:50}),
+    safeApi('GET',`/api/v1/account/balance?userId=${USER_ID}`, null, {balance:0})
   ]);
-  document.getElementById('lottery-content').innerHTML = `
+  const el = document.getElementById('lottery-content');
+  if(!el) return;
+  el.innerHTML = `
     <div class="draw-area">
       <div class="draw-btn-wrap">
         <button class="draw-btn" id="drawBtn" onclick="doDraw()">
@@ -441,33 +470,37 @@ async function loadLottery(){
         <div class="burst" id="burst"></div>
       </div>
       <div id="drawResult"></div>
-      <p style="color:var(--text-muted);font-size:13px">消耗 10 积分/次 · 当前余额 ${pool.balance || 0} 积分 · 保底 ${gc.currentCount}/${gc.currentThreshold}</p>
+      <p style="color:var(--text-muted);font-size:13px">消耗 10 积分/次 · 当前余额 ${(pool&&pool.balance)||0} 积分 · 保底 ${(gc&&gc.currentCount)||0}/${(gc&&gc.currentThreshold)||50}</p>
     </div>`;
 }
 
 async function doDraw(){
   const btn = document.getElementById('drawBtn');
   const resultEl = document.getElementById('drawResult');
-  btn.disabled = true; btn.querySelector('.inner').innerHTML = '🎰<small>抽奖中...</small>';
+  if(!btn || !resultEl) return;
+  btn.disabled = true;
+  const inner = btn.querySelector('.inner');
+  if(inner) inner.innerHTML = '🎰<small>抽奖中...</small>';
   resultEl.innerHTML = '';
   try{
     const r = await api('POST','/api/v1/lottery/draw',{userId:USER_ID,activityId:'ACT_TEST_001'});
-    document.getElementById('burst').classList.add('active');
-    setTimeout(()=>document.getElementById('burst').classList.remove('active'),600);
+    const burst = document.getElementById('burst');
+    if(burst) burst.classList.add('active');
+    setTimeout(()=>{const b=document.getElementById('burst');if(b)b.classList.remove('active')},600);
     resultEl.innerHTML = `
       <div class="draw-result">
-        <div class="prize-name">${r.prizeName}</div>
+        <div class="prize-name">${r.prizeName || '未知'}</div>
         <div class="prize-type">${typeLabel(r.prizeType)}${r.returnPoints > 0 ? ' · +' + r.returnPoints + ' 积分' : ''}</div>
         ${r.guaranteeHit ? '<div style="color:var(--gold);margin-top:8px;font-weight:600">🎉 触发保底！</div>' : ''}
-        <div class="guarantee-info">保底进度: ${r.guaranteeRemaining >= 0 ? '距保底还需 ' + r.guaranteeRemaining + ' 次' : '已触保底'}</div>
+        <div class="guarantee-info">${r.guaranteeRemaining >= 0 ? '距保底还需 ' + r.guaranteeRemaining + ' 次' : '已触保底'}</div>
       </div>`;
     toast('🎉 抽奖完成！','success');
     await loadDashboard();
     await loadLottery();
   }catch(e){
-    btn.disabled = false;
-    btn.querySelector('.inner').innerHTML = '🎰<small>点击抽奖</small>';
-    if(e.message === '积分不足'){
+    if(btn) btn.disabled = false;
+    if(inner) inner.innerHTML = '🎰<small>点击抽奖</small>';
+    if(resultEl && e.message === '积分不足'){
       resultEl.innerHTML = '<div class="draw-result"><div class="prize-name" style="font-size:20px;color:var(--red)">积分不足</div><div class="prize-type">先去签到获取积分吧</div></div>';
     }
   }
@@ -475,29 +508,33 @@ async function doDraw(){
 
 async function loadAccount(){
   const [bal, txs] = await Promise.all([
-    api('GET',`/api/v1/account/balance?userId=${USER_ID}`).catch(()=>({balance:0,version:0})),
-    api('GET',`/api/v1/account/transactions?userId=${USER_ID}&limit=50`).catch(()=>[])
+    safeApi('GET',`/api/v1/account/balance?userId=${USER_ID}`, null, {balance:0,version:0}),
+    safeApi('GET',`/api/v1/account/transactions?userId=${USER_ID}&limit=50`, null, [])
   ]);
-  state.balance = bal.balance || 0;
-  document.getElementById('account-content').innerHTML = `
+  state.balance = (bal && bal.balance) || 0;
+  const el = document.getElementById('account-content');
+  if(!el) return;
+  el.innerHTML = `
     <div class="stats" style="margin-bottom:24px">
-      <div class="stat-card"><div class="glow"></div><div class="label">当前余额</div><div class="value">${state.balance}</div><div class="sub">版本 ${bal.version||0}</div></div>
-      <div class="stat-card"><div class="glow"></div><div class="label">总交易</div><div class="value">${txs.length}</div><div class="sub">笔流水记录</div></div>
+      <div class="stat-card"><div class="glow"></div><div class="label">当前余额</div><div class="value">${state.balance}</div><div class="sub">版本 ${(bal&&bal.version)||0}</div></div>
+      <div class="stat-card"><div class="glow"></div><div class="label">总交易</div><div class="value">${(txs&&txs.length)||0}</div><div class="sub">笔流水记录</div></div>
     </div>
-    ${txs.length ? `<table class="data-table"><thead><tr><th>类型</th><th>变动</th><th>前余额</th><th>后余额</th><th>时间</th></tr></thead><tbody>
-      ${txs.map(t => `<tr>
+    ${(txs&&txs.length) ? `<table class="data-table"><thead><tr><th>类型</th><th>变动</th><th>前余额</th><th>后余额</th><th>时间</th></tr></thead><tbody>
+      ${txs.map(t => t ? `<tr>
         <td><span class="tag">${typeLabel(t.type)}</span></td>
         <td style="color:${t.amount>0?'var(--green)':'var(--red)'};font-weight:600">${t.amount>0?'+':''}${t.amount}</td>
         <td style="color:var(--text-muted)">${t.balanceBefore}</td>
         <td style="color:var(--gold)">${t.balanceAfter}</td>
         <td style="color:var(--text-muted);font-size:13px">${formatTime(t.createdAt)}</td>
-      </tr>`).join('')}
-    </tbody></table>` : '<p style="color:var(--text-muted)">暂无交易记录</p>'
+      </tr>` : '').join('')}
+    </tbody></table>` : '<p style="color:var(--text-muted);text-align:center;padding:20px">暂无交易记录</p>'
   };
 }
 
 async function loadRebate(){
-  document.getElementById('rebate-content').innerHTML = `
+  const el = document.getElementById('rebate-content');
+  if(!el) return;
+  el.innerHTML = `
     <div style="max-width:480px">
       <div class="form-group"><label>申请返还积分</label>
         <div class="form-row">
@@ -506,29 +543,26 @@ async function loadRebate(){
         </div>
       </div>
       <p style="font-size:13px;color:var(--text-muted);margin-bottom:20px">当前余额: ${state.balance} 积分 · 审核通过后 24h 内到账</p>
-      <div id="rebate-orders"><div class="loading"><div class="spinner"></div></div></div>
-    </div>
-    <div id="rebate-list"></div>`;
-  loadRebateOrders();
+      <div id="rebate-orders"><p style="color:var(--text-muted);font-size:13px">申请返利后，订单会出现在这里等待审核</p></div>
+    </div>`;
 }
 
 async function applyRebate(){
-  const amt = parseInt(document.getElementById('rebate-amount').value);
+  const inp = document.getElementById('rebate-amount');
+  if(!inp) return;
+  const amt = parseInt(inp.value);
   if(!amt || amt <= 0){toast('请输入有效积分数量','error');return}
   try{
     const r = await api('POST','/api/v1/rebate/apply',{userId:USER_ID,amount:amt});
-    toast(`返利申请已提交！订单号: ${r.orderId.slice(0,16)}...`,'success');
-    await loadRebateOrders();
+    toast(`返利申请已提交！订单号: ${(r.orderId||'').slice(0,16)}...`,'success');
+    await loadRebate();
     await loadDashboard();
-  }catch(e){/*already toasted*/}
+  }catch(e){/*handled by api toast*/}
 }
 
 async function loadRebateOrders(){
   const el = document.getElementById('rebate-orders');
-  try{
-    // No list API for user's own orders - do best effort
-    el.innerHTML = '<p style="color:var(--text-muted);font-size:13px">申请返利后，订单会出现在这里等待审核</p>';
-  }catch(e){el.innerHTML = '<p style="color:var(--text-muted)">暂无返利记录</p>'}
+  if(el) el.innerHTML = '<p style="color:var(--text-muted);font-size:13px">申请返利后，订单会出现在这里等待审核</p>';
 }
 
 // ========== Utilities ==========
