@@ -83,6 +83,16 @@ resilience4j:
       redis-cache:
         base-config: default
 
+# Actuator 端点
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: always
+
 # 日志
 logging:
   level:
