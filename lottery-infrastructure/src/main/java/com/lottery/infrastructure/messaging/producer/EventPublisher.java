@@ -1,6 +1,7 @@
 package com.lottery.infrastructure.messaging.producer;
 
 import com.lottery.infrastructure.messaging.event.LotteryEvent;
+import com.lottery.infrastructure.monitor.DrawMetrics;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -20,12 +21,15 @@ public class EventPublisher {
     private static final Logger log = LoggerFactory.getLogger(EventPublisher.class);
 
     private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final DrawMetrics drawMetrics;
 
-    public EventPublisher(KafkaTemplate<String, Object> kafkaTemplate) {
+    public EventPublisher(KafkaTemplate<String, Object> kafkaTemplate, DrawMetrics drawMetrics) {
         this.kafkaTemplate = kafkaTemplate;
+        this.drawMetrics = drawMetrics;
     }
 
     public void publish(String topic, LotteryEvent event) {
+        drawMetrics.recordKafkaEvent(topic);
         kafkaTemplate.send(topic, event.getUserId(), event)
                 .whenComplete((result, ex) -> {
                     if (ex != null) {

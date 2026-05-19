@@ -5,6 +5,7 @@ import com.lottery.domain.signin.repository.SignInRepository;
 import com.lottery.infrastructure.cache.RedisCacheService;
 import com.lottery.infrastructure.messaging.event.LotteryEvent;
 import com.lottery.infrastructure.messaging.producer.EventPublisher;
+import com.lottery.infrastructure.monitor.DrawMetrics;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -36,13 +37,16 @@ public class SignInApplicationService {
     private final SignInRepository signInRepository;
     private final RedisCacheService redisCache;
     private final EventPublisher eventPublisher;
+    private final DrawMetrics drawMetrics;
 
     public SignInApplicationService(SignInRepository signInRepository,
                                     RedisCacheService redisCache,
-                                    EventPublisher eventPublisher) {
+                                    EventPublisher eventPublisher,
+                                    DrawMetrics drawMetrics) {
         this.signInRepository = signInRepository;
         this.redisCache = redisCache;
         this.eventPublisher = eventPublisher;
+        this.drawMetrics = drawMetrics;
     }
 
     /**
@@ -101,6 +105,8 @@ public class SignInApplicationService {
                 payload
         );
         eventPublisher.publish(TOPIC_SIGN_IN, event);
+
+        drawMetrics.recordSignIn();
 
         log.info("SignIn success: userId={}, consecutive={}, points={}, bonus={}",
                 userId, displayConsecutive, pointsEarned, bonus);

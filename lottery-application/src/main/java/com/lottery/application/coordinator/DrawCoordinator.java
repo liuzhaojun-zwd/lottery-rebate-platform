@@ -13,6 +13,7 @@ import com.lottery.common.exception.BizException;
 import com.lottery.infrastructure.cache.RedisCacheService;
 import com.lottery.infrastructure.messaging.event.LotteryEvent;
 import com.lottery.infrastructure.messaging.producer.EventPublisher;
+import com.lottery.infrastructure.monitor.DrawMetrics;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -43,25 +44,30 @@ public class DrawCoordinator {
     private final PrizeRepository prizeRepository;
     private final RedisCacheService redisCache;
     private final EventPublisher eventPublisher;
+    private final DrawMetrics drawMetrics;
 
     public DrawCoordinator(ActivityPoolManager poolManager,
                            AccountRepository accountRepository,
                            LotteryRepository lotteryRepository,
                            PrizeRepository prizeRepository,
                            RedisCacheService redisCache,
-                           EventPublisher eventPublisher) {
+                           EventPublisher eventPublisher,
+                           DrawMetrics drawMetrics) {
         this.poolManager = poolManager;
         this.accountRepository = accountRepository;
         this.lotteryRepository = lotteryRepository;
         this.prizeRepository = prizeRepository;
         this.redisCache = redisCache;
         this.eventPublisher = eventPublisher;
+        this.drawMetrics = drawMetrics;
     }
 
     /**
      * 执行抽奖
      */
     public DrawResult draw(String userId, String activityId) {
+        long startTime = System.currentTimeMillis();
+
         // 1. 获取活动池配置（内存，<1ms）
         ActivityPool pool = poolManager.getPool(activityId);
         if (pool == null) {
@@ -87,6 +93,13 @@ public class DrawCoordinator {
         }
         lotteryRepository.updateGuaranteeCounter(gc);
         redisCache.setGuaranteeCounter(userId, activityId, gc.getCurrentCount());
+
+        // 测量延迟 + 记录业务指标
+        long elapsed = System.currentTimeMillis() - startTime;
+        drawMetrics.recordDraw(elapsed);
+        if (result.isGuaranteeHit()) {
+            drawMetrics.recordGuaranteeHit();
+        }
 
         // 6. 落地抽奖订单 + 发事件
         persistDrawResult(userId, activityId, pool, result, costPoints);

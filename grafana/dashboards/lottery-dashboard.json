@@ -1,0 +1,57 @@
+{
+  "title": "抽奖返利平台 — 业务监控",
+  "tags": ["lottery", "business"],
+  "schemaVersion": 36,
+  "panels": [
+    {
+      "title": "抽奖 QPS",
+      "type": "graph",
+      "gridPos": {"x": 0, "y": 0, "w": 8, "h": 8},
+      "targets": [
+        {"expr": "rate(lottery_draw_total[1m])", "legendFormat": "QPS"}
+      ]
+    },
+    {
+      "title": "抽奖延迟 P50/P90/P99",
+      "type": "graph",
+      "gridPos": {"x": 8, "y": 0, "w": 8, "h": 8},
+      "targets": [
+        {"expr": "lottery_draw_latency_seconds{quantile=\"0.5\"}", "legendFormat": "P50"},
+        {"expr": "lottery_draw_latency_seconds{quantile=\"0.9\"}", "legendFormat": "P90"},
+        {"expr": "lottery_draw_latency_seconds{quantile=\"0.99\"}", "legendFormat": "P99"}
+      ]
+    },
+    {
+      "title": "保底触发次数",
+      "type": "graph",
+      "gridPos": {"x": 16, "y": 0, "w": 8, "h": 8},
+      "targets": [
+        {"expr": "rate(lottery_draw_guarantee_hit[1m])", "legendFormat": "保底/秒"}
+      ]
+    },
+    {
+      "title": "签到 QPS",
+      "type": "graph",
+      "gridPos": {"x": 0, "y": 8, "w": 8, "h": 8},
+      "targets": [
+        {"expr": "rate(lottery_signin_total[1m])", "legendFormat": "签到QPS"}
+      ]
+    },
+    {
+      "title": "降级事件",
+      "type": "graph",
+      "gridPos": {"x": 8, "y": 8, "w": 8, "h": 8},
+      "targets": [
+        {"expr": "rate(lottery_draw_degrade_total[1m])", "legendFormat": "降级/秒"}
+      ]
+    },
+    {
+      "title": "Kafka 事件速率",
+      "type": "graph",
+      "gridPos": {"x": 16, "y": 8, "w": 8, "h": 8},
+      "targets": [
+        {"expr": "rate(lottery_kafka_event_total[1m])", "legendFormat": "Kafka/秒"}
+      ]
+    }
+  ]
+}
