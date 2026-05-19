@@ -35,7 +35,7 @@ public class DrawCoordinator {
 
     private static final Logger log = LoggerFactory.getLogger(DrawCoordinator.class);
 
-    private static final int MAX_RATE_PER_SECOND = 5; // 每秒最多 5 次抽奖请求
+    private static final int MAX_RATE_PER_SECOND = 1000; // 压测用：每秒最多 1000 次抽奖请求
 
     private final ActivityPoolManager poolManager;
     private final AccountRepository accountRepository;
