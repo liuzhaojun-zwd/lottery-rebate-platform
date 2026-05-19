@@ -2,8 +2,6 @@
 # 抽奖返利平台 — Docker Compose 部署
 # Phase 1: 单实例 MySQL + Redis + Kafka (1 Broker) + App
 # ============================================================
-version: "3.8"
-
 services:
   # ---- MySQL 8 ----
   mysql:
@@ -43,7 +41,7 @@ services:
 
   # ---- Zookeeper (Kafka 依赖) ----
   zookeeper:
-    image: confluentinc/cp-zookeeper:7.6
+    image: confluentinc/cp-zookeeper:7.7.0
     container_name: lottery-zookeeper
     restart: unless-stopped
     environment:
@@ -54,7 +52,7 @@ services:
 
   # ---- Kafka Broker ----
   kafka:
-    image: confluentinc/cp-kafka:7.6
+    image: confluentinc/cp-kafka:7.7.0
     container_name: lottery-kafka
     restart: unless-stopped
     depends_on:
@@ -81,7 +79,7 @@ services:
 
   # ---- Kafka 自动创建主题（初始化） ----
   kafka-init:
-    image: confluentinc/cp-kafka:7.6
+    image: confluentinc/cp-kafka:7.7.0
     container_name: lottery-kafka-init
     depends_on:
       kafka:
@@ -117,7 +115,7 @@ services:
       kafka-init:
         condition: service_completed_successfully
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/lottery_rebate?useUnicode=true&characterEncoding=utf8mb4&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/lottery_rebate?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: root
       SPRING_DATA_REDIS_HOST: redis

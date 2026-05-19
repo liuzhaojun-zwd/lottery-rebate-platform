@@ -29,6 +29,11 @@ public class LotteryApplication {
         SpringApplication.run(LotteryApplication.class, args);
     }
 
+    @Bean
+    public ActivityPoolManager activityPoolManager() {
+        return new ActivityPoolManager();
+    }
+
     /**
      * 启动时加载所有进行中的活动到内存池
      */

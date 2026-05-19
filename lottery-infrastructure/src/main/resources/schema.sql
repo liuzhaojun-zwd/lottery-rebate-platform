@@ -24,9 +24,9 @@ CREATE TABLE IF NOT EXISTS `account` (
     UNIQUE KEY `uk_user_id` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='积分账户表';
 
--- 积分流水表（按月分区）
+-- 积分流水表
 CREATE TABLE IF NOT EXISTS `account_tx_log` (
-    `tx_id`         BIGINT       NOT NULL AUTO_INCREMENT,
+    `tx_id`         BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
     `user_id`       VARCHAR(64)  NOT NULL COMMENT '用户ID',
     `amount`        BIGINT       NOT NULL COMMENT '变动金额(正增负减)',
     `type`          VARCHAR(32)  NOT NULL COMMENT 'SIGN_IN/LOTTERY_COST/LOTTERY_RETURN/REBATE_IN/REBATE_REFUND/EXCHANGE_COST',
@@ -35,20 +35,9 @@ CREATE TABLE IF NOT EXISTS `account_tx_log` (
     `balance_before` BIGINT      NOT NULL DEFAULT 0,
     `balance_after`  BIGINT      NOT NULL DEFAULT 0,
     `created_at`    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (`tx_id`, `created_at`),
     KEY `idx_user_id` (`user_id`, `created_at`),
     UNIQUE KEY `uk_event_id` (`event_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='积分流水表'
-PARTITION BY RANGE (TO_DAYS(`created_at`)) (
-    PARTITION p202601 VALUES LESS THAN (TO_DAYS('2026-02-01')),
-    PARTITION p202602 VALUES LESS THAN (TO_DAYS('2026-03-01')),
-    PARTITION p202603 VALUES LESS THAN (TO_DAYS('2026-04-01')),
-    PARTITION p202604 VALUES LESS THAN (TO_DAYS('2026-05-01')),
-    PARTITION p202605 VALUES LESS THAN (TO_DAYS('2026-06-01')),
-    PARTITION p202606 VALUES LESS THAN (TO_DAYS('2026-07-01')),
-    PARTITION p202607 VALUES LESS THAN (TO_DAYS('2026-08-01')),
-    PARTITION p_future VALUES LESS THAN MAXVALUE
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='积分流水表';
 
 -- 签到记录表
 CREATE TABLE IF NOT EXISTS `sign_in_record` (
