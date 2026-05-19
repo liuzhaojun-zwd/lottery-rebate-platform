@@ -3,581 +3,445 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>LuckyDraw · 抽奖返利平台</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<title>Lucky Draw · 抽奖返利</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-/* ========== Design System ========== */
 :root {
-  --bg-deep: #0a0a0f;
-  --bg-surface: #12121a;
-  --bg-card: #1a1a2e;
-  --bg-card-hover: #222240;
-  --gold: #f0b429;
-  --gold-light: #fad676;
-  --gold-glow: rgba(240,180,41,.35);
-  --red: #e74c3c;
-  --green: #27ae60;
-  --text-primary: #f0e6d0;
-  --text-secondary: #9a8c7a;
-  --text-muted: #5a5248;
-  --border: rgba(240,180,41,.15);
-  --radius: 16px;
-  --radius-sm: 10px;
-  --shadow: 0 8px 32px rgba(0,0,0,.5);
-  --font-display: 'Playfair Display',serif;
-  --font-body: 'DM Sans',sans-serif;
+  --bg: #0b1120;
+  --surface: #111827;
+  --card: rgba(17,24,39,.85);
+  --card-border: rgba(255,255,255,.06);
+  --amber: #f59e0b;
+  --amber-light: #fbbf24;
+  --amber-glow: rgba(245,158,11,.25);
+  --teal: #14b8a6;
+  --rose: #f43f5e;
+  --text: #f1f5f9;
+  --text-dim: #64748b;
+  --text-muted: #475569;
+  --radius: 20px;
+  --font-display: 'Archivo Black',sans-serif;
+  --font-body: 'Archivo',sans-serif;
+  --font-mono: 'JetBrains Mono',monospace;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{
   font-family:var(--font-body);
-  background:var(--bg-deep);
-  color:var(--text-primary);
+  background:var(--bg);
+  color:var(--text);
   min-height:100vh;
-  background-image:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(240,180,41,.05) 0%,transparent 70%),
-                   radial-gradient(ellipse 60% 50% at 80% 90%,rgba(231,76,60,.03) 0%,transparent 60%);
   line-height:1.6;
-  overflow-x:hidden;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 20% -10%,rgba(245,158,11,.04),transparent),
+    radial-gradient(ellipse 50% 40% at 80% 100%,rgba(20,184,166,.03),transparent);
 }
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 
-/* ========== Layout ========== */
-.app{max-width:1200px;margin:0 auto;padding:0 24px}
+/* 🔷 Header */
 header{
   display:flex;align-items:center;justify-content:space-between;
-  padding:20px 0;border-bottom:1px solid var(--border);margin-bottom:40px;
+  padding:18px 0 14px;border-bottom:1px solid rgba(255,255,255,.05);
+  margin-bottom:32px;position:relative;
 }
 .logo{
-  font-family:var(--font-display);font-size:26px;font-weight:900;
-  background:linear-gradient(135deg,var(--gold-light),var(--gold));
+  font-family:var(--font-display);font-size:22px;letter-spacing:1px;
+  background:linear-gradient(135deg,var(--amber-light),var(--amber));
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-  letter-spacing:.5px;
 }
-.logo span{font-weight:700;font-size:20px;color:var(--text-secondary);-webkit-text-fill-color:var(--text-secondary)}
-nav{display:flex;gap:4px}
+.logo span{font-family:var(--font-body);font-size:13px;font-weight:400;color:var(--text-dim);-webkit-text-fill-color:var(--text-dim);margin-left:6px}
+nav{display:flex;gap:2px;background:rgba(255,255,255,.03);border-radius:14px;padding:3px}
 nav a{
-  padding:10px 20px;border-radius:var(--radius-sm);text-decoration:none;
-  font-size:14px;font-weight:500;color:var(--text-secondary);
-  transition:all .25s;cursor:pointer;
+  padding:9px 18px;border-radius:11px;text-decoration:none;
+  font-size:13px;font-weight:500;color:var(--text-dim);
+  transition:all .2s;cursor:pointer;
 }
-nav a:hover{color:var(--gold);background:rgba(240,180,41,.08)}
-nav a.active{color:var(--gold);background:rgba(240,180,41,.12)}
+nav a:hover{color:var(--text);background:rgba(255,255,255,.04)}
+nav a.active{color:var(--amber);background:rgba(245,158,11,.1)}
 
-/* ========== Page ========== */
-.page{display:none;animation:pageIn .4s ease}
+/* 🔷 Pages */
+.page{display:none;animation:fade .35s ease}
 .page.active{display:block}
-@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
-/* ========== Stats Row ========== */
-.stats{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
-  gap:16px;margin-bottom:36px;
+/* 🔷 Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:32px}
+@media(max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.stats{grid-template-columns:1fr}}
+.stat{
+  background:var(--card);border:1px solid var(--card-border);
+  border-radius:var(--radius);padding:22px 20px;position:relative;overflow:hidden;
+  transition:all .25s;cursor:default;
 }
-.stat-card{
-  background:var(--bg-card);border-radius:var(--radius);padding:24px 20px;
-  border:1px solid var(--border);position:relative;overflow:hidden;
-  transition:all .3s;
-}
-.stat-card:hover{border-color:rgba(240,180,41,.3);transform:translateY(-2px)}
-.stat-card .label{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-muted);margin-bottom:8px}
-.stat-card .value{font-family:var(--font-display);font-size:32px;color:var(--gold);font-weight:700}
-.stat-card .sub{font-size:13px;color:var(--text-secondary);margin-top:4px}
-.stat-card .glow{
-  position:absolute;top:-30px;right:-30px;width:80px;height:80px;
-  border-radius:50%;background:radial-gradient(circle,var(--gold-glow),transparent 70%);
+.stat:hover{border-color:rgba(245,158,11,.15);transform:translateY(-2px)}
+.stat .lbl{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-muted);margin-bottom:6px}
+.stat .val{font-family:var(--font-display);font-size:30px;letter-spacing:1px}
+.stat .val.amber{color:var(--amber)}
+.stat .val.teal{color:var(--teal)}
+.stat .val.rose{color:var(--rose)}
+.stat .sub{font-size:12px;color:var(--text-dim);margin-top:2px}
+.stat .shimmer{
+  position:absolute;top:-20px;right:-20px;width:70px;height:70px;
+  border-radius:50%;background:radial-gradient(circle,var(--amber-glow),transparent 70%);
   pointer-events:none;
 }
 
-/* ========== Section Card ========== */
-.section{
-  background:var(--bg-card);border-radius:var(--radius);padding:32px;
-  border:1px solid var(--border);margin-bottom:24px;
+/* 🔷 Card */
+.card{
+  background:var(--card);border:1px solid var(--card-border);
+  border-radius:var(--radius);padding:28px;
+  margin-bottom:20px;
 }
-.section h2{
-  font-family:var(--font-display);font-size:22px;margin-bottom:20px;
-  color:var(--text-primary);display:flex;align-items:center;gap:10px;
+.card h2{
+  font-family:var(--font-display);font-size:18px;letter-spacing:.5px;
+  margin-bottom:20px;display:flex;align-items:center;gap:10px;
 }
-.section h2 .emoji{font-size:24px}
 
-/* ========== Buttons ========== */
+/* 🔷 Skeleton loading */
+.sk{background:linear-gradient(90deg,rgba(255,255,255,.03) 25%,rgba(255,255,255,.06) 50%,rgba(255,255,255,.03) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:8px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.sk-h{height:18px;width:60%;margin-bottom:10px}
+.sk-block{height:100px;border-radius:var(--radius)}
+
+/* 🔷 Buttons */
 .btn{
   display:inline-flex;align-items:center;gap:8px;
-  padding:14px 32px;border-radius:var(--radius-sm);border:none;
-  font-family:var(--font-body);font-size:15px;font-weight:600;
-  cursor:pointer;transition:all .3s;position:relative;overflow:hidden;
+  padding:12px 28px;border-radius:12px;border:none;
+  font-family:var(--font-body);font-size:14px;font-weight:600;
+  cursor:pointer;transition:all .25s;
 }
 .btn-primary{
-  background:linear-gradient(135deg,var(--gold),#d4a020);
-  color:#0a0a0f;box-shadow:0 4px 20px var(--gold-glow);
+  background:linear-gradient(135deg,var(--amber),#d97706);
+  color:#0b1120;box-shadow:0 4px 16px var(--amber-glow);
 }
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px var(--gold-glow)}
-.btn-primary:active{transform:translateY(0)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px var(--amber-glow)}
+.btn-primary:disabled{opacity:.35;cursor:not-allowed;transform:none!important;box-shadow:none!important}
 .btn-secondary{
-  background:rgba(240,180,41,.1);color:var(--gold);
-  border:1px solid rgba(240,180,41,.25);
+  background:rgba(255,255,255,.04);color:var(--text);
+  border:1px solid rgba(255,255,255,.08);
 }
-.btn-secondary:hover{background:rgba(240,180,41,.18);border-color:var(--gold)}
-.btn-danger{
-  background:rgba(231,76,60,.1);color:var(--red);
-  border:1px solid rgba(231,76,60,.25);
-}
-.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+.btn-secondary:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15)}
 .btn-sm{padding:10px 20px;font-size:13px}
 
-/* ========== Sign In ========== */
-.signin-grid{display:flex;align-items:center;gap:40px;flex-wrap:wrap}
-.signin-status{flex:1;min-width:280px}
-.streak-bar{
-  display:flex;gap:8px;margin:16px 0;
-}
-.streak-dot{
-  width:36px;height:36px;border-radius:50%;
+/* 🔷 Sign-in */
+.signin{display:flex;align-items:center;gap:32px;flex-wrap:wrap}
+.signin-info{flex:1;min-width:260px}
+.streak{display:flex;gap:6px;margin:14px 0}
+.sdot{
+  width:34px;height:34px;border-radius:50%;
   display:flex;align-items:center;justify-content:center;
-  font-size:12px;font-weight:600;transition:all .4s;
-  background:rgba(240,180,41,.08);color:var(--text-muted);
-  border:1px solid var(--border);
+  font-size:11px;font-weight:600;
+  background:rgba(255,255,255,.04);color:var(--text-muted);
+  border:1px solid rgba(255,255,255,.06);transition:all .3s;
 }
-.streak-dot.done{background:var(--gold);color:#0a0a0f;border-color:var(--gold);box-shadow:0 0 12px var(--gold-glow)}
-.streak-dot.today{background:rgba(240,180,41,.15);color:var(--gold);border-color:var(--gold);animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--gold-glow)}50%{box-shadow:0 0 20px 4px var(--gold-glow)}}
-.signin-cta{flex:0 0 auto;text-align:center}
-.signin-cta .points-badge{
-  display:inline-block;background:rgba(240,180,41,.12);
-  padding:6px 16px;border-radius:20px;font-size:13px;color:var(--gold-light);
-  margin-top:12px;
-}
+.sdot.done{background:var(--amber);color:#0b1120;border-color:var(--amber);box-shadow:0 0 10px var(--amber-glow)}
+.sdot.today{background:rgba(245,158,11,.12);color:var(--amber);border-color:rgba(245,158,11,.3);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--amber-glow)}50%{box-shadow:0 0 14px 4px var(--amber-glow)}}
+.signin-cta{text-align:center}
+.badge{display:inline-block;padding:5px 14px;border-radius:20px;font-size:12px;background:rgba(245,158,11,.1);color:var(--amber-light);margin-top:10px}
 
-/* ========== Draw Section ========== */
-.draw-area{display:flex;flex-direction:column;align-items:center;gap:24px;padding:20px 0}
-.draw-btn-wrap{position:relative}
+/* 🔷 Draw */
+.draw{display:flex;flex-direction:column;align-items:center;gap:20px;padding:10px 0}
 .draw-btn{
-  width:160px;height:160px;border-radius:50%;
-  background:conic-gradient(from 0deg,var(--gold),var(--gold-light),var(--gold),#d4a020,var(--gold));
-  border:4px solid rgba(240,180,41,.3);cursor:pointer;
+  width:150px;height:150px;border-radius:50%;
+  background:conic-gradient(from 0deg,var(--amber),var(--amber-light),var(--amber),#d97706,var(--amber));
+  border:3px solid rgba(245,158,11,.25);cursor:pointer;
   display:flex;align-items:center;justify-content:center;
-  font-family:var(--font-display);font-size:22px;font-weight:700;color:#0a0a0f;
+  font-family:var(--font-display);font-size:20px;color:#0b1120;
   transition:all .3s;position:relative;
-  box-shadow:0 0 40px var(--gold-glow),inset 0 0 30px rgba(0,0,0,.2);
+  box-shadow:0 0 30px var(--amber-glow),inset 0 0 20px rgba(0,0,0,.15);
 }
-.draw-btn:hover{transform:scale(1.05);box-shadow:0 0 60px var(--gold-glow),inset 0 0 30px rgba(0,0,0,.2)}
-.draw-btn:active{transform:scale(.97)}
-.draw-btn:disabled{animation:spinPulse 1.2s ease infinite;cursor:not-allowed}
+.draw-btn:hover{transform:scale(1.04);box-shadow:0 0 50px var(--amber-glow),inset 0 0 20px rgba(0,0,0,.15)}
+.draw-btn:active{transform:scale(.96)}
+.draw-btn:disabled{animation:spinPulse 1s ease infinite;cursor:not-allowed}
 @keyframes spinPulse{
-  0%{transform:scale(1);box-shadow:0 0 40px var(--gold-glow)}
-  50%{transform:scale(1.06);box-shadow:0 0 80px var(--gold-glow)}
-  100%{transform:scale(1);box-shadow:0 0 40px var(--gold-glow)}
+  0%{transform:scale(1);box-shadow:0 0 30px var(--amber-glow)}
+  50%{transform:scale(1.05);box-shadow:0 0 60px var(--amber-glow)}
+  100%{transform:scale(1);box-shadow:0 0 30px var(--amber-glow)}
 }
-.draw-btn .inner{text-align:center;line-height:1.3}
-.draw-btn .inner small{display:block;font-size:12px;font-weight:400;opacity:.7}
-.draw-result{
-  text-align:center;padding:20px 40px;
-  background:rgba(240,180,41,.06);border-radius:var(--radius);
-  border:1px solid rgba(240,180,41,.2);min-width:300px;
-  animation:resultIn .5s ease;
+.draw-btn .l{text-align:center;line-height:1.3}
+.draw-btn .l small{display:block;font-size:11px;font-weight:400;opacity:.7;font-family:var(--font-body)}
+.result{
+  text-align:center;padding:18px 36px;
+  background:rgba(245,158,11,.06);border-radius:var(--radius);
+  border:1px solid rgba(245,158,11,.15);min-width:280px;
+  animation:pop .4s ease;
 }
-@keyframes resultIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
-.draw-result .prize-name{font-family:var(--font-display);font-size:28px;color:var(--gold-light);margin-bottom:4px}
-.draw-result .prize-type{font-size:13px;color:var(--text-secondary)}
-.draw-result .guarantee-info{margin-top:12px;font-size:13px;color:var(--text-muted)}
-.burst{
-  position:absolute;top:50%;left:50%;width:0;height:0;pointer-events:none;
-}
-.burst.active::before,.burst.active::after{
-  content:'';position:absolute;
-  width:300px;height:300px;border-radius:50%;
-  background:radial-gradient(circle,var(--gold-glow),transparent 60%);
-  animation:burstAnim .6s ease forwards;
-}
-@keyframes burstAnim{from{transform:translate(-50%,-50%) scale(0);opacity:1}to{transform:translate(-50%,-50%) scale(2);opacity:0}}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.result .name{font-family:var(--font-display);font-size:24px;color:var(--amber-light)}
+.result .meta{font-size:13px;color:var(--text-dim);margin-top:2px}
 
-/* ========== Table / List ========== */
-.data-table{width:100%;border-collapse:collapse}
-.data-table th{
-  text-align:left;padding:12px 16px;font-size:12px;text-transform:uppercase;
-  letter-spacing:1px;color:var(--text-muted);border-bottom:1px solid var(--border);
+/* 🔷 Table */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{
+  text-align:left;padding:10px 14px;font-size:11px;text-transform:uppercase;
+  letter-spacing:1px;color:var(--text-muted);
+  border-bottom:1px solid rgba(255,255,255,.05);font-weight:500;
 }
-.data-table td{padding:14px 16px;font-size:14px;border-bottom:1px solid rgba(240,180,41,.06)}
-.data-table tr:hover td{background:rgba(240,180,41,.03)}
-.status-badge{
-  display:inline-block;padding:3px 12px;border-radius:12px;font-size:12px;font-weight:500;
-}
-.status-badge.success{background:rgba(39,174,96,.12);color:var(--green)}
-.status-badge.pending{background:rgba(240,180,41,.12);color:var(--gold)}
-.status-badge.fail{background:rgba(231,76,60,.12);color:var(--red)}
+.tbl td{padding:12px 14px;font-size:13px;border-bottom:1px solid rgba(255,255,255,.03)}
+.tbl tr:hover td{background:rgba(255,255,255,.02)}
 .tag{
-  display:inline-block;padding:2px 10px;border-radius:8px;
-  font-size:11px;background:rgba(240,180,41,.08);color:var(--text-secondary);
+  display:inline-block;padding:2px 10px;border-radius:6px;
+  font-size:11px;background:rgba(255,255,255,.05);color:var(--text-dim);
 }
 
-/* ========== Form ========== */
-.form-group{margin-bottom:16px}
-.form-group label{display:block;font-size:13px;font-weight:500;color:var(--text-secondary);margin-bottom:6px}
-.form-group input,.form-group select{
-  width:100%;padding:12px 16px;border-radius:var(--radius-sm);
-  background:rgba(255,255,255,.04);border:1px solid var(--border);
-  color:var(--text-primary);font-family:var(--font-body);font-size:14px;
-  transition:border-color .25s;
+/* 🔷 Form */
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:12px;font-weight:500;color:var(--text-dim);margin-bottom:5px}
+.fg input,.fg select{
+  width:100%;padding:11px 14px;border-radius:10px;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);
+  color:var(--text);font-family:var(--font-body);font-size:14px;
+  transition:border-color .2s;
 }
-.form-group input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-glow)}
-.form-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+.fg input:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-glow)}
+.fr{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
 
-/* ========== Toast ========== */
+/* 🔷 Toast */
 .toast{
-  position:fixed;bottom:24px;right:24px;
-  padding:14px 24px;border-radius:var(--radius-sm);
-  font-size:14px;font-weight:500;z-index:1000;
-  transform:translateY(100px);opacity:0;
-  transition:all .4s cubic-bezier(.34,1.56,.64,1);
+  position:fixed;bottom:24px;right:24px;z-index:999;
+  padding:12px 22px;border-radius:12px;
+  font-size:13px;font-weight:500;
+  transform:translateY(80px);opacity:0;
+  transition:all .35s cubic-bezier(.34,1.56,.64,1);
   pointer-events:none;
 }
 .toast.show{transform:translateY(0);opacity:1}
-.toast.success{background:var(--green);color:#fff}
-.toast.error{background:var(--red);color:#fff}
-.toast.info{background:var(--gold);color:#0a0a0f}
+.toast.ok{background:var(--teal);color:#fff}
+.toast.err{background:var(--rose);color:#fff}
+.toast.info{background:var(--amber);color:#0b1120}
 
-/* ========== Loading ========== */
-.loading{
-  text-align:center;padding:40px;color:var(--text-muted);
-}
-.loading .spinner{
-  display:inline-block;width:32px;height:32px;border:3px solid var(--border);
-  border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;
-  margin-bottom:12px;
-}
-@keyframes spin{to{transform:rotate(360deg)}}
+/* 🔷 Misc */
+.empty{padding:28px;text-align:center;color:var(--text-dim);font-size:14px}
+.err-box{padding:40px;text-align:center}
+.err-box .icon{font-size:36px;margin-bottom:10px}
+.err-box p{color:var(--text-dim);margin-bottom:14px}
 
-/* ========== Responsive ========== */
-@media(max-width:768px){
-  header{flex-direction:column;gap:16px}
+/* Responsive */
+@media(max-width:640px){
+  header{flex-direction:column;gap:12px}
   nav{flex-wrap:wrap;justify-content:center}
-  .stats{grid-template-columns:1fr 1fr}
-  .signin-grid{flex-direction:column;text-align:center}
+  .card{padding:20px}
   .draw-btn{width:130px;height:130px;font-size:18px}
-  .section{padding:20px}
-}
-@media(max-width:480px){
-  .stats{grid-template-columns:1fr}
-  nav a{padding:8px 14px;font-size:13px}
+  .signin{flex-direction:column;text-align:center}
 }
 </style>
 </head>
 <body>
-<div class="app">
+<div class="wrap">
   <header>
-    <div class="logo">✦ LuckyDraw <span>/ 抽奖返利</span></div>
+    <div class="logo">✦ LUCKY <span>/ 抽奖返利</span></div>
     <nav>
-      <a onclick="navigate('dashboard')" class="active" data-page="dashboard">概览</a>
-      <a onclick="navigate('signin')" data-page="signin">签到</a>
-      <a onclick="navigate('lottery')" data-page="lottery">抽奖</a>
-      <a onclick="navigate('account')" data-page="account">账户</a>
-      <a onclick="navigate('rebate')" data-page="rebate">返利</a>
+      <a onclick="nav('dashboard')" class="active" data-p="dashboard">概览</a>
+      <a onclick="nav('signin')" data-p="signin">签到</a>
+      <a onclick="nav('draw')" data-p="draw">抽奖</a>
+      <a onclick="nav('account')" data-p="account">账户</a>
+      <a onclick="nav('rebate')" data-p="rebate">返利</a>
     </nav>
   </header>
 
-  <!-- Toast -->
   <div class="toast" id="toast"></div>
 
-  <!-- ===== DASHBOARD ===== -->
-  <div class="page active" id="page-dashboard">
-    <div class="stats" id="dash-stats"><div class="loading" colspan="4"><div class="spinner"></div>加载中...</div></div>
-    <div class="section"><h2><span class="emoji">📋</span> 最新动态</h2><div id="dash-recent"><div class="loading"><div class="spinner"></div></div></div></div>
+  <!-- Dashboard -->
+  <div class="page active" id="p-dashboard">
+    <div class="stats" id="dash-stats">
+      <div class="stat"><div class="shimmer"></div><div class="lbl">积分余额</div><div class="sk sk-h" style="width:50%"></div></div>
+      <div class="stat"><div class="shimmer"></div><div class="lbl">连续签到</div><div class="sk sk-h" style="width:40%"></div></div>
+      <div class="stat"><div class="shimmer"></div><div class="lbl">保底进度</div><div class="sk sk-h" style="width:55%"></div></div>
+      <div class="stat"><div class="shimmer"></div><div class="lbl">中奖记录</div><div class="sk sk-h" style="width:30%"></div></div>
+    </div>
+    <div class="card"><h2>📋 最新动态</h2><div id="dash-recent"><div class="sk sk-block"></div></div></div>
   </div>
 
-  <!-- ===== SIGN IN ===== -->
-  <div class="page" id="page-signin">
-    <div class="section">
-      <h2><span class="emoji">📅</span> 每日签到</h2>
-      <div id="signin-content"><div class="loading"><div class="spinner"></div></div></div>
-    </div>
+  <!-- Sign In -->
+  <div class="page" id="p-signin">
+    <div class="card"><h2>📅 每日签到</h2><div id="signin-content"><div class="sk sk-block"></div></div></div>
   </div>
 
-  <!-- ===== LOTTERY ===== -->
-  <div class="page" id="page-lottery">
-    <div class="section">
-      <h2><span class="emoji">🎰</span> 幸运抽奖</h2>
-      <div id="lottery-content"><div class="loading"><div class="spinner"></div></div></div>
-    </div>
+  <!-- Draw -->
+  <div class="page" id="p-draw">
+    <div class="card"><h2>🎰 幸运抽奖</h2><div id="draw-content"><div class="sk sk-block"></div></div></div>
   </div>
 
-  <!-- ===== ACCOUNT ===== -->
-  <div class="page" id="page-account">
-    <div class="section">
-      <h2><span class="emoji">💰</span> 积分账户</h2>
-      <div id="account-content"><div class="loading"><div class="spinner"></div></div></div>
-    </div>
+  <!-- Account -->
+  <div class="page" id="p-account">
+    <div class="card"><h2>💰 积分账户</h2><div id="account-content"><div class="sk sk-block"></div></div></div>
   </div>
 
-  <!-- ===== REBATE ===== -->
-  <div class="page" id="page-rebate">
-    <div class="section">
-      <h2><span class="emoji">🔄</span> 返利兑换</h2>
-      <div id="rebate-content"><div class="loading"><div class="spinner"></div></div></div>
-    </div>
+  <!-- Rebate -->
+  <div class="page" id="p-rebate">
+    <div class="card"><h2>🔄 返利兑换</h2><div id="rebate-content"><div class="sk sk-block"></div></div></div>
   </div>
 </div>
 
 <script>
-// ========== Config ==========
-const API = ''; // Proxy or CORS
-const USER_ID = 'frontend_user_' + Date.now();
-let state = { balance: 0, streak: 0, todaySigned: false };
+const UID = 'fe_user_' + Date.now();
+const S = {balance:0,streak:0,signed:false};
 
-// ========== Toast ==========
-function toast(msg, type='info'){
-  const t = document.getElementById('toast');
-  if(!t) return;
-  t.textContent = msg; t.className = 'toast ' + type;
-  requestAnimationFrame(() => t.classList.add('show'));
-  setTimeout(() => t.classList.remove('show'), 3000);
+function t(msg, type='info'){
+  const e=document.getElementById('toast');if(!e)return;
+  e.textContent=msg;e.className='toast '+type;
+  requestAnimationFrame(()=>e.classList.add('show'));
+  setTimeout(()=>e.classList.remove('show'),2800);
 }
 
-// ========== Navigation ==========
-function navigate(page){
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
-  const targetPage = document.getElementById('page-' + page);
-  const navLink = document.querySelector(`nav a[data-page="${page}"]`);
-  if(targetPage) targetPage.classList.add('active');
-  if(navLink) navLink.classList.add('active');
-  // Load async - don't block UI
-  setTimeout(() => loadPage(page), 50);
+function nav(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.remove('active'));
+  const el=document.getElementById('p-'+page);
+  const lnk=document.querySelector(`nav a[data-p="${page}"]`);
+  if(el)el.classList.add('active');
+  if(lnk)lnk.classList.add('active');
+  setTimeout(()=>load(page),60);
 }
 
-// ========== API Helper ==========
-async function api(method, path, body){
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 10000);
+async function api(m, p, b){
+  const ac=new AbortController();
+  const to=setTimeout(()=>ac.abort(),8000);
   try{
-    const opt = {method, headers:{'Content-Type':'application/json'}, signal: controller.signal};
-    if(body) opt.body = JSON.stringify(body);
-    const r = await fetch(API + path, opt);
-    const d = await r.json();
-    if(d.code !== 200) throw new Error(d.message || '请求失败');
+    const o={method:m,headers:{'Content-Type':'application/json'},signal:ac.signal};
+    if(b)o.body=JSON.stringify(b);
+    const r=await fetch(p,o);
+    const d=await r.json();
+    if(d.code!==200) throw new Error(d.message||'失败');
     return d.data;
   }catch(e){
-    if(e.name === 'AbortError') throw new Error('请求超时');
-    if(e.message !== '积分不足') toast(e.message, 'error');
+    if(e.name==='AbortError') throw new Error('请求超时');
+    if(e.message!=='积分不足'&&e.message!=='今日已签到') t(e.message,'err');
     throw e;
-  }finally{
-    clearTimeout(timeout);
-  }
+  }finally{clearTimeout(to)}
 }
 
-// ========== Safe Fetch with Timeout ==========
-async function safeApi(method, path, body, defaultVal){
+async function safe(m,p,b,def){
+  try{return await api(m,p,b)}catch{return def}
+}
+
+async function load(page){
   try{
-    return await api(method, path, body);
+    await safe('POST','/api/v1/user',{userId:UID,nickname:'User'},null);
+    if(page==='dashboard') await loadDash();
+    else if(page==='signin') await loadSign();
+    else if(page==='draw') await loadDraw();
+    else if(page==='account') await loadAcct();
+    else if(page==='rebate') await loadRebate();
   }catch(e){
-    return defaultVal;
+    const el=document.getElementById('p-'+page+' .card')||document.getElementById('p-'+page);
+    if(el)el.innerHTML=`<div class="err-box"><div class="icon">⚠️</div><p>加载失败，请检查连接</p><button class="btn btn-secondary btn-sm" onclick="nav('${page}')">重试</button></div>`;
   }
 }
 
-// ========== Page Loaders ==========
-async function loadPage(page){
-  try{
-    await safeApi('POST','/api/v1/user',{userId:USER_ID,nickname:'Frontend_User'}, null);
-    if(page === 'dashboard') await loadDashboard();
-    else if(page === 'signin') await loadSignIn();
-    else if(page === 'lottery') await loadLottery();
-    else if(page === 'account') await loadAccount();
-    else if(page === 'rebate') await loadRebate();
-  }catch(e){
-    // Show error in page content
-    const el = document.querySelector('#page-' + page + ' .section, #page-' + page + ' .loading');
-    if(el) el.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted)"><p style="font-size:40px;margin-bottom:12px">⚠️</p><p>加载失败，请检查后端是否可用</p><button class="btn btn-secondary btn-sm" onclick="navigate(\''+page+'\')" style="margin-top:16px">重新加载</button></div>';
-  }
-}
-
-async function loadDashboard(){
-  const [balance, signinStatus, drawResult, txs] = await Promise.all([
-    safeApi('GET',`/api/v1/account/balance?userId=${USER_ID}`, null, {balance:0,version:0}),
-    safeApi('GET',`/api/v1/signin/status?userId=${USER_ID}`, null, {todaySigned:false,consecutiveDays:0,nextIsBonusDay:false}),
-    safeApi('GET',`/api/v1/lottery/guarantee/status?userId=${USER_ID}&activityId=ACT_TEST_001`, null, {currentCount:0,currentThreshold:50}),
-    safeApi('GET',`/api/v1/account/transactions?userId=${USER_ID}&limit=5`, null, [])
+async function loadDash(){
+  const [bal,si,gc,tx]=await Promise.all([
+    safe('GET',`/api/v1/account/balance?userId=${UID}`,null,{balance:0}),
+    safe('GET',`/api/v1/signin/status?userId=${UID}`,null,{todaySigned:false,consecutiveDays:0}),
+    safe('GET',`/api/v1/lottery/guarantee/status?userId=${UID}&activityId=ACT_TEST_001`,null,{currentCount:0,currentThreshold:50}),
+    safe('GET',`/api/v1/account/transactions?userId=${UID}&limit=5`,null,[])
   ]);
-  state.balance = (balance && balance.balance) || 0;
-  state.streak = (signinStatus && signinStatus.consecutiveDays) || 0;
-  state.todaySigned = (signinStatus && signinStatus.todaySigned) || false;
-  const dashEl = document.getElementById('dash-stats');
-  if(dashEl) dashEl.innerHTML = `
-    <div class="stat-card"><div class="glow"></div><div class="label">积分余额</div><div class="value">${state.balance}</div><div class="sub">可用积分</div></div>
-    <div class="stat-card"><div class="glow"></div><div class="label">连续签到</div><div class="value">${state.streak}</div><div class="sub">${state.todaySigned ? '今日已签' : '今日未签'}</div></div>
-    <div class="stat-card"><div class="glow"></div><div class="label">保底进度</div><div class="value">${drawResult?drawResult.currentCount+'/'+drawResult.currentThreshold:'-'}</div><div class="sub">${drawResult?'距保底还需 '+Math.max(0,(drawResult.currentThreshold||50)-(drawResult.currentCount||0))+' 次':''}</div></div>
-    <div class="stat-card"><div class="glow"></div><div class="label">中奖记录</div><div class="value">${(txs&&Array.isArray(txs))?txs.filter(t=>t&&t.type==='LOTTERY_RETURN').length:0}</div><div class="sub">流水记录</div></div>
-  `;
-  const recentEl = document.getElementById('dash-recent');
-  if(recentEl) recentEl.innerHTML = (txs && txs.length) ? `
-    <table class="data-table"><thead><tr><th>类型</th><th>金额</th><th>时间</th></tr></thead><tbody>
-    ${txs.map(t => t ? `<tr><td><span class="tag">${typeLabel(t.type)}</span></td><td style="color:${t.amount>0?'var(--green)':'var(--red)'}">${t.amount>0?'+':''}${t.amount}</td><td style="color:var(--text-muted);font-size:13px">${formatTime(t.createdAt)}</td></tr>` : '').join('')}
-    </tbody></table>` : '<p style="color:var(--text-muted);text-align:center;padding:20px">暂无交易记录</p>';
+  S.balance=(bal&&bal.balance)||0;
+  S.streak=(si&&si.consecutiveDays)||0;
+  S.signed=(si&&si.todaySigned)||false;
+  const el=document.getElementById('dash-stats');
+  if(el)el.innerHTML=`
+    <div class="stat"><div class="shimmer"></div><div class="lbl">积分余额</div><div class="val amber">${S.balance}</div><div class="sub">可用</div></div>
+    <div class="stat"><div class="shimmer"></div><div class="lbl">连续签到</div><div class="val teal">${S.streak}<span style="font-family:var(--font-body);font-size:14px;font-weight:400;color:var(--text-dim)"> 天</span></div><div class="sub">${S.signed?'今日已签':'今日未签'}</div></div>
+    <div class="stat"><div class="shimmer"></div><div class="lbl">保底进度</div><div class="val amber">${gc?gc.currentCount+'/'+gc.currentThreshold:'-'}</div><div class="sub">${gc?'距保底 '+(Math.max(0,(gc.currentThreshold||50)-(gc.currentCount||0)))+' 次':''}</div></div>
+    <div class="stat"><div class="shimmer"></div><div class="lbl">中奖记录</div><div class="val rose">${(tx&&Array.isArray(tx))?tx.filter(t=>t&&t.type==='LOTTERY_RETURN').length:0}</div><div class="sub">次中奖</div></div>`;
+  const r=document.getElementById('dash-recent');
+  if(r)r.innerHTML=(tx&&tx.length)?`<table class="tbl"><thead><tr><th>类型</th><th>金额</th><th>时间</th></tr></thead><tbody>
+    ${tx.map(t=>t?`<tr><td><span class="tag">${L(t.type)}</span></td><td style="color:${t.amount>0?'var(--teal)':'var(--rose)'}">${t.amount>0?'+':''}${t.amount}</td><td style="color:var(--text-dim);font-size:12px">${F(t.createdAt)}</td></tr>`:'').join('')}
+  </tbody></table>`:'<p class="empty">暂无交易记录</p>';
 }
 
-async function loadSignIn(){
-  const s = await safeApi('GET',`/api/v1/signin/status?userId=${USER_ID}`, null, {todaySigned:false,consecutiveDays:0,nextIsBonusDay:false});
-  state.todaySigned = (s && s.todaySigned) || false;
-  state.streak = (s && s.consecutiveDays) || 0;
-  const dots = Array.from({length:7},(_,i)=>`
-    <div class="streak-dot ${i < state.streak ? 'done' : (i === state.streak && !state.todaySigned ? 'today' : '')}">
-      ${i < state.streak ? '✓' : (i+1)}
-    </div>`).join('');
-  const el = document.getElementById('signin-content');
-  if(!el) return;
-  el.innerHTML = `
-    <div class="signin-grid">
-      <div class="signin-status">
-        <p style="color:var(--text-secondary);margin-bottom:8px">签到连续记录</p>
-        <div class="streak-bar">${dots}</div>
-        <p style="font-size:13px;color:var(--text-muted);margin-top:12px">
-          ${state.todaySigned ? '✅ 今日已签到' : '💡 今日还未签到'}
-          ${(s&&s.nextIsBonusDay) ? '<br>🎉 下次签到将触发双倍积分！' : ''}
-        </p>
-      </div>
-      <div class="signin-cta">
-        <button class="btn btn-primary btn-draw" onclick="doSignIn()" ${state.todaySigned ? 'disabled' : ''}>
-          ${state.todaySigned ? '✓ 已签到' : '☀️ 立即签到'}
-        </button>
-        <div class="points-badge">每次签到 +10 积分 · 连续5天双倍</div>
-      </div>
-    </div>`;
+async function loadSign(){
+  const s=await safe('GET',`/api/v1/signin/status?userId=${UID}`,null,{todaySigned:false,consecutiveDays:0,nextIsBonusDay:false});
+  S.signed=(s&&s.todaySigned)||false;
+  S.streak=(s&&s.consecutiveDays)||0;
+  const d=Array.from({length:7},(_,i)=>`<div class="sdot ${i<S.streak?'done':(i===S.streak&&!S.signed?'today':'')}">${i<S.streak?'✓':i+1}</div>`).join('');
+  const el=document.getElementById('signin-content');
+  if(el)el.innerHTML=`<div class="signin">
+    <div class="signin-info"><p style="color:var(--text-dim);font-size:13px;margin-bottom:6px">签到连续记录</p><div class="streak">${d}</div>
+      <p style="font-size:13px;color:var(--text-dim)"><br>${S.signed?'✅ 今日已签到':'💡 今日未签到'}${(s&&s.nextIsBonusDay)?'<br>🎉 下次签到双倍积分！':''}</p></div>
+    <div class="signin-cta"><button class="btn btn-primary" onclick="doSign()" ${S.signed?'disabled':''}>${S.signed?'✓ 已签到':'☀️ 立即签到'}</button>
+      <div class="badge">+10 分/次 · 连续5天双倍</div></div></div>`;
 }
 
-async function doSignIn(){
-  const btn = document.querySelector('#signin-content .btn');
-  if(!btn) return;
-  btn.disabled = true; btn.textContent = '⏳ 签到中...';
+async function doSign(){
+  const b=document.querySelector('#signin-content .btn');if(!b)return;
+  b.disabled=true;b.textContent='⏳ 签到中...';
   try{
-    const r = await api('POST','/api/v1/signin',{userId:USER_ID});
-    toast(`签到成功！+${r.pointsEarned} 积分${r.bonusApplied ? ' (双倍!)' : ''}`,'success');
-    await loadSignIn();
-    await loadDashboard();
-  }catch(e){
-    if(btn) { btn.disabled = false; btn.textContent = '☀️ 立即签到'; }
-  }
+    const r=await api('POST','/api/v1/signin',{userId:UID});
+    t(`签到成功 +${r.pointsEarned} 分${r.bonusApplied?' 🎉双倍!':''}`,'ok');
+    await loadSign();await loadDash();
+  }catch(e){if(b){b.disabled=false;b.textContent='☀️ 立即签到'}}
 }
 
-async function loadLottery(){
-  const [gc, pool] = await Promise.all([
-    safeApi('GET',`/api/v1/lottery/guarantee/status?userId=${USER_ID}&activityId=ACT_TEST_001`, null, {currentCount:0,currentThreshold:50}),
-    safeApi('GET',`/api/v1/account/balance?userId=${USER_ID}`, null, {balance:0})
+async function loadDraw(){
+  const [gc,bal]=await Promise.all([
+    safe('GET',`/api/v1/lottery/guarantee/status?userId=${UID}&activityId=ACT_TEST_001`,null,{currentCount:0,currentThreshold:50}),
+    safe('GET',`/api/v1/account/balance?userId=${UID}`,null,{balance:0})
   ]);
-  const el = document.getElementById('lottery-content');
-  if(!el) return;
-  el.innerHTML = `
-    <div class="draw-area">
-      <div class="draw-btn-wrap">
-        <button class="draw-btn" id="drawBtn" onclick="doDraw()">
-          <span class="inner">🎰<small>点击抽奖</small></span>
-        </button>
-        <div class="burst" id="burst"></div>
-      </div>
-      <div id="drawResult"></div>
-      <p style="color:var(--text-muted);font-size:13px">消耗 10 积分/次 · 当前余额 ${(pool&&pool.balance)||0} 积分 · 保底 ${(gc&&gc.currentCount)||0}/${(gc&&gc.currentThreshold)||50}</p>
-    </div>`;
+  const el=document.getElementById('draw-content');
+  if(!el)return;
+  el.innerHTML=`<div class="draw">
+    <div class="draw-btn" id="drawBtn" onclick="doDraw()"><span class="l">🎰<small>点击抽奖</small></span></div>
+    <div id="drawRes"></div>
+    <p style="color:var(--text-dim);font-size:13px">消耗 10 分 · 余额 ${(bal&&bal.balance)||0} · 保底 ${(gc&&gc.currentCount)||0}/${(gc&&gc.currentThreshold)||50}</p></div>`;
 }
 
 async function doDraw(){
-  const btn = document.getElementById('drawBtn');
-  const resultEl = document.getElementById('drawResult');
-  if(!btn || !resultEl) return;
-  btn.disabled = true;
-  const inner = btn.querySelector('.inner');
-  if(inner) inner.innerHTML = '🎰<small>抽奖中...</small>';
-  resultEl.innerHTML = '';
+  const btn=document.getElementById('drawBtn');const res=document.getElementById('drawRes');
+  if(!btn||!res)return;
+  btn.disabled=true;const i=btn.querySelector('.l');if(i)i.innerHTML='🎰<small>抽奖中…</small>';res.innerHTML='';
   try{
-    const r = await api('POST','/api/v1/lottery/draw',{userId:USER_ID,activityId:'ACT_TEST_001'});
-    const burst = document.getElementById('burst');
-    if(burst) burst.classList.add('active');
-    setTimeout(()=>{const b=document.getElementById('burst');if(b)b.classList.remove('active')},600);
-    resultEl.innerHTML = `
-      <div class="draw-result">
-        <div class="prize-name">${r.prizeName || '未知'}</div>
-        <div class="prize-type">${typeLabel(r.prizeType)}${r.returnPoints > 0 ? ' · +' + r.returnPoints + ' 积分' : ''}</div>
-        ${r.guaranteeHit ? '<div style="color:var(--gold);margin-top:8px;font-weight:600">🎉 触发保底！</div>' : ''}
-        <div class="guarantee-info">${r.guaranteeRemaining >= 0 ? '距保底还需 ' + r.guaranteeRemaining + ' 次' : '已触保底'}</div>
-      </div>`;
-    toast('🎉 抽奖完成！','success');
-    await loadDashboard();
-    await loadLottery();
+    const r=await api('POST','/api/v1/lottery/draw',{userId:UID,activityId:'ACT_TEST_001'});
+    res.innerHTML=`<div class="result"><div class="name">${r.prizeName||'?'}</div><div class="meta">${L(r.prizeType)}${r.returnPoints>0?' · +'+r.returnPoints+' 积分':''}${r.guaranteeHit?'<br>🎉 保底触发':''}</div><div style="font-size:12px;color:var(--text-muted);margin-top:6px">${r.guaranteeRemaining>=0?'距保底 '+r.guaranteeRemaining+' 次':'已触发'}</div></div>`;
+    t('🎉 抽奖完成','ok');
+    await loadDash();await loadDraw();
   }catch(e){
-    if(btn) btn.disabled = false;
-    if(inner) inner.innerHTML = '🎰<small>点击抽奖</small>';
-    if(resultEl && e.message === '积分不足'){
-      resultEl.innerHTML = '<div class="draw-result"><div class="prize-name" style="font-size:20px;color:var(--red)">积分不足</div><div class="prize-type">先去签到获取积分吧</div></div>';
-    }
+    if(btn)btn.disabled=false;
+    if(i)i.innerHTML='🎰<small>点击抽奖</small>';
+    if(res&&e.message==='积分不足')res.innerHTML=`<div class="result"><div class="name" style="font-size:18px;color:var(--rose)">积分不足</div><div class="meta">先去签到吧</div></div>`;
   }
 }
 
-async function loadAccount(){
-  const [bal, txs] = await Promise.all([
-    safeApi('GET',`/api/v1/account/balance?userId=${USER_ID}`, null, {balance:0,version:0}),
-    safeApi('GET',`/api/v1/account/transactions?userId=${USER_ID}&limit=50`, null, [])
+async function loadAcct(){
+  const [bal,tx]=await Promise.all([
+    safe('GET',`/api/v1/account/balance?userId=${UID}`,null,{balance:0,version:0}),
+    safe('GET',`/api/v1/account/transactions?userId=${UID}&limit=50`,null,[])
   ]);
-  state.balance = (bal && bal.balance) || 0;
-  const el = document.getElementById('account-content');
-  if(!el) return;
-  el.innerHTML = `
-    <div class="stats" style="margin-bottom:24px">
-      <div class="stat-card"><div class="glow"></div><div class="label">当前余额</div><div class="value">${state.balance}</div><div class="sub">版本 ${(bal&&bal.version)||0}</div></div>
-      <div class="stat-card"><div class="glow"></div><div class="label">总交易</div><div class="value">${(txs&&txs.length)||0}</div><div class="sub">笔流水记录</div></div>
-    </div>
-    ${(txs&&txs.length) ? `<table class="data-table"><thead><tr><th>类型</th><th>变动</th><th>前余额</th><th>后余额</th><th>时间</th></tr></thead><tbody>
-      ${txs.map(t => t ? `<tr>
-        <td><span class="tag">${typeLabel(t.type)}</span></td>
-        <td style="color:${t.amount>0?'var(--green)':'var(--red)'};font-weight:600">${t.amount>0?'+':''}${t.amount}</td>
-        <td style="color:var(--text-muted)">${t.balanceBefore}</td>
-        <td style="color:var(--gold)">${t.balanceAfter}</td>
-        <td style="color:var(--text-muted);font-size:13px">${formatTime(t.createdAt)}</td>
-      </tr>` : '').join('')}
-    </tbody></table>` : '<p style="color:var(--text-muted);text-align:center;padding:20px">暂无交易记录</p>'
-  };
+  S.balance=(bal&&bal.balance)||0;
+  const el=document.getElementById('account-content');
+  if(el)el.innerHTML=`<div class="stats" style="margin-bottom:20px;grid-template-columns:1fr 1fr">
+    <div class="stat"><div class="shimmer"></div><div class="lbl">当前余额</div><div class="val amber">${S.balance}</div><div class="sub">版本 ${(bal&&bal.version)||0}</div></div>
+    <div class="stat"><div class="lbl">总交易</div><div class="val teal">${(tx&&tx.length)||0}</div><div class="sub">笔流水</div></div></div>
+    ${(tx&&tx.length)?`<table class="tbl"><thead><tr><th>类型</th><th>变动</th><th>前余额</th><th>后余额</th><th>时间</th></tr></thead><tbody>
+    ${tx.map(t=>t?`<tr><td><span class="tag">${L(t.type)}</span></td><td style="color:${t.amount>0?'var(--teal)':'var(--rose)'};font-weight:600">${t.amount>0?'+':''}${t.amount}</td><td style="color:var(--text-dim)">${t.balanceBefore}</td><td style="color:var(--amber)">${t.balanceAfter}</td><td style="color:var(--text-dim);font-size:12px">${F(t.createdAt)}</td></tr>`:'').join('')}
+    </tbody></table>`:'<p class="empty">暂无交易记录</p>'`;
 }
 
 async function loadRebate(){
-  const el = document.getElementById('rebate-content');
-  if(!el) return;
-  el.innerHTML = `
-    <div style="max-width:480px">
-      <div class="form-group"><label>申请返还积分</label>
-        <div class="form-row">
-          <input type="number" id="rebate-amount" min="1" max="100000" value="100" placeholder="输入积分数量">
-          <button class="btn btn-primary btn-sm" onclick="applyRebate()">📤 提交申请</button>
-        </div>
-      </div>
-      <p style="font-size:13px;color:var(--text-muted);margin-bottom:20px">当前余额: ${state.balance} 积分 · 审核通过后 24h 内到账</p>
-      <div id="rebate-orders"><p style="color:var(--text-muted);font-size:13px">申请返利后，订单会出现在这里等待审核</p></div>
-    </div>`;
+  const el=document.getElementById('rebate-content');
+  if(!el)return;
+  el.innerHTML=`<div style="max-width:460px"><div class="fg"><label>申请返还积分</label><div class="fr"><input type="number" id="ra" min="1" max="100000" value="100"><button class="btn btn-primary btn-sm" onclick="doRebate()">📤 提交</button></div></div>
+    <p style="font-size:13px;color:var(--text-dim)">当前余额 ${S.balance} 分 · 审核 24h 内到账</p></div>`;
 }
 
-async function applyRebate(){
-  const inp = document.getElementById('rebate-amount');
-  if(!inp) return;
-  const amt = parseInt(inp.value);
-  if(!amt || amt <= 0){toast('请输入有效积分数量','error');return}
+async function doRebate(){
+  const inp=document.getElementById('ra');if(!inp)return;
+  const a=parseInt(inp.value);if(!a||a<=0){t('输入有效数量','err');return}
   try{
-    const r = await api('POST','/api/v1/rebate/apply',{userId:USER_ID,amount:amt});
-    toast(`返利申请已提交！订单号: ${(r.orderId||'').slice(0,16)}...`,'success');
-    await loadRebate();
-    await loadDashboard();
-  }catch(e){/*handled by api toast*/}
+    const r=await api('POST','/api/v1/rebate/apply',{userId:UID,amount:a});
+    t(`返利申请提交：${(r.orderId||'').slice(0,12)}…`,'ok');
+    await loadRebate();await loadDash();
+  }catch(e){}
 }
 
-async function loadRebateOrders(){
-  const el = document.getElementById('rebate-orders');
-  if(el) el.innerHTML = '<p style="color:var(--text-muted);font-size:13px">申请返利后，订单会出现在这里等待审核</p>';
-}
+function L(t){return {SIGN_IN:'签到',LOTTERY_COST:'抽奖消耗',LOTTERY_RETURN:'中奖返还',REBATE_IN:'返利到账',REBATE_REFUND:'返利退回',POINT_RETURN:'积分返还',THANKS:'谢谢参与',COUPON:'优惠券',PHYSICAL:'实物',GUARANTEE:'保底奖励'}[t]||t}
+function F(d){if(!d)return'';try{return new Date(d).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}catch{return''}}
 
-// ========== Utilities ==========
-function typeLabel(t){
-  const map={'SIGN_IN':'签到','LOTTERY_COST':'抽奖消耗','LOTTERY_RETURN':'中奖返还','REBATE_IN':'返利到账','REBATE_REFUND':'返利退回','EXCHANGE_COST':'兑换消耗','POINT_RETURN':'积分返还','THANKS':'谢谢参与','COUPON':'优惠券','PHYSICAL':'实物','GUARANTEE':'保底奖励'};
-  return map[t] || t;
-}
-function formatTime(dt){
-  if(!dt) return '';
-  const d = new Date(dt);
-  return d.toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
-}
-
-// ========== Init ==========
-navigate('dashboard');
+// Init
+nav('dashboard');
 </script>
 </body>
 </html>
