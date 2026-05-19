@@ -198,6 +198,52 @@ nav a.active{color:var(--amber);background:rgba(245,158,11,.1)}
 .fg input:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-glow)}
 .fr{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
 
+/* 🔷 Prize List */
+.prizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:16px;width:100%}
+.prize-item{
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);
+  border-radius:12px;padding:14px 10px;text-align:center;transition:all .2s;
+}
+.prize-item:hover{border-color:rgba(245,158,11,.2);background:rgba(245,158,11,.04)}
+.prize-item .ico{font-size:24px;margin-bottom:4px}
+.prize-item .nm{font-size:12px;color:var(--text-dim)}
+.prize-item .ch{font-size:11px;color:var(--text-muted);margin-top:2px}
+
+/* 🔷 Modal */
+.modal-overlay{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,0,.7);backdrop-filter:blur(4px);
+  z-index:1000;display:none;align-items:center;justify-content:center;
+  animation:fadeIn .3s ease;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-overlay.show{display:flex}
+.modal-box{
+  background:var(--bg-surface);border:1px solid rgba(245,158,11,.2);
+  border-radius:var(--radius);padding:36px 40px;max-width:420px;width:90%;
+  text-align:center;position:relative;animation:popIn .35s ease;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+.modal-box .big-icon{font-size:56px;margin-bottom:8px}
+.modal-box .prize-name{font-family:var(--font-display);font-size:32px;color:var(--amber-light);margin-bottom:4px}
+.modal-box .prize-desc{font-size:14px;color:var(--text-dim);margin-bottom:20px}
+.modal-box .btn-close{min-width:140px}
+
+/* 🔷 Rebate Items */
+.rebate-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:24px}
+.rebate-card{
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);
+  border-radius:14px;padding:20px 16px;text-align:center;cursor:pointer;
+  transition:all .25s;position:relative;overflow:hidden;
+}
+.rebate-card:hover{border-color:rgba(245,158,11,.25);background:rgba(245,158,11,.04);transform:translateY(-2px)}
+.rebate-card .ico{font-size:36px;margin-bottom:6px}
+.rebate-card .nm{font-size:14px;font-weight:500;margin-bottom:4px}
+.rebate-card .pts{font-size:13px;color:var(--amber)}
+.rebate-card .pts span{color:var(--text-muted);font-size:11px}
+.rebate-card.selected{border-color:var(--amber);background:rgba(245,158,11,.08);box-shadow:0 0 12px var(--amber-glow)}
+
 /* 🔷 Toast */
 .toast{
   position:fixed;bottom:24px;right:24px;z-index:999;
@@ -243,6 +289,16 @@ nav a.active{color:var(--amber);background:rgba(245,158,11,.1)}
 
   <div class="toast" id="toast"></div>
 
+  <!-- 🌟 Winner Modal -->
+  <div class="modal-overlay" id="winModal">
+    <div class="modal-box">
+      <div class="big-icon" id="winIcon">🎉</div>
+      <div class="prize-name" id="winName">一等奖</div>
+      <div class="prize-desc" id="winDesc">恭喜中奖！</div>
+      <button class="btn btn-primary btn-close" onclick="closeModal()">太棒了！</button>
+    </div>
+  </div>
+
   <!-- Dashboard -->
   <div class="page active" id="p-dashboard">
     <div class="stats" id="dash-stats">
@@ -262,6 +318,7 @@ nav a.active{color:var(--amber);background:rgba(245,158,11,.1)}
   <!-- Draw -->
   <div class="page" id="p-draw">
     <div class="card"><h2>🎰 幸运抽奖</h2><div id="draw-content"><div class="sk sk-block"></div></div></div>
+    <div class="card"><h2>🏆 奖品一览</h2><div id="prize-list"><div class="sk sk-block"></div></div></div>
   </div>
 
   <!-- Account -->
@@ -445,6 +502,20 @@ function doSignin() {
   });
 }
 
+// ========== Modal ==========
+function showModal(icon, name, desc) {
+  var m = document.getElementById('winModal');
+  if (!m) return;
+  document.getElementById('winIcon').textContent = icon || '🎉';
+  document.getElementById('winName').textContent = name || '恭喜！';
+  document.getElementById('winDesc').textContent = desc || '';
+  m.classList.add('show');
+}
+function closeModal() {
+  var m = document.getElementById('winModal');
+  if (m) m.classList.remove('show');
+}
+
 // ========== Draw ==========
 function loadDraw() {
   Promise.all([
@@ -460,6 +531,22 @@ function loadDraw() {
       '<div id="drawRes"></div>' +
       '<p style="color:var(--text-dim);font-size:13px">消耗 10 分 · 余额 ' + ((bal && bal.balance) || 0) + ' · 保底 ' + ((gc && gc.currentCount) || 0) + '/' + ((gc && gc.currentThreshold) || 50) + '</p>' +
       '</div>';
+
+    // Prize list
+    var pl = document.getElementById('prize-list');
+    if (pl) {
+      var html = '<div class="prizes">';
+      for (var i = 0; i < PRIZES.length; i++) {
+        var p = PRIZES[i];
+        html += '<div class="prize-item">' +
+          '<div class="ico">' + (p.ico || '🎁') + '</div>' +
+          '<div class="nm">' + p.name + '</div>' +
+          '<div class="ch">' + p.prob + '</div>' +
+          '</div>';
+      }
+      html += '</div>';
+      pl.innerHTML = html;
+    }
   });
 }
 
@@ -472,14 +559,28 @@ function doDraw() {
   if (inner) inner.innerHTML = '🎰<small>抽奖中…</small>';
   res.innerHTML = '';
   apiCall('POST', '/api/v1/lottery/draw', { userId: UID, activityId: 'ACT_TEST_001' }).then(function(r) {
-    var meta = label(r.prizeType);
-    if (r.returnPoints > 0) meta += ' · +' + r.returnPoints + ' 积分';
-    if (r.guaranteeHit) meta += '<br>🎉 保底触发';
+    // Determine icon for modal
+    var iconMap = { POINT_RETURN: '🪙', COUPON: '🎫', PHYSICAL: '📱', GUARANTEE: '🛡️', THANKS: '😅' };
+    var icon = iconMap[r.prizeType] || '🎉';
+    var desc = label(r.prizeType);
+    if (r.returnPoints > 0) desc += ' +' + r.returnPoints + ' 积分';
+    if (r.guaranteeHit) desc = '🎉 触发保底奖励！';
+
+    // Show modal with result
+    if (r.prizeType === 'THANKS') {
+      showModal('😅', '谢谢参与', '下次一定中！保底进度: ' + r.guaranteeRemaining + ' 次');
+    } else {
+      showModal(icon, r.prizeName || '中奖啦！', desc);
+    }
+
+    // Also show inline result
+    var meta = desc;
     var info = r.guaranteeRemaining >= 0 ? '距保底 ' + r.guaranteeRemaining + ' 次' : '已触发';
     res.innerHTML =
       '<div class="result"><div class="name">' + (r.prizeName || '?') + '</div>' +
       '<div class="meta">' + meta + '</div>' +
       '<div style="font-size:12px;color:var(--text-muted);margin-top:6px">' + info + '</div></div>';
+
     toast('🎉 抽奖完成', 'ok');
     loadDashboard();
     loadDraw();
@@ -533,28 +634,106 @@ function loadAccount() {
 }
 
 // ========== Rebate ==========
+var selectedRebate = -1;
+
 function loadRebate() {
   var el = document.getElementById('rebate-content');
   if (!el) return;
+  selectedRebate = -1;
+
+  // Build items grid
+  var itemsHtml = '<div class="rebate-items">';
+  for (var i = 0; i < REBATE_ITEMS.length; i++) {
+    var item = REBATE_ITEMS[i];
+    var canAfford = APP.balance >= item.points;
+    itemsHtml +=
+      '<div class="rebate-card" id="rc_' + i + '" onclick="selectRebate(' + i + ')" style="' + (!canAfford ? 'opacity:0.5' : '') + '">' +
+      '<div class="ico">' + item.ico + '</div>' +
+      '<div class="nm">' + item.name + '</div>' +
+      '<div class="pts">' + item.points + ' <span>积分</span></div>' +
+      '<div style="font-size:11px;color:var(--text-muted);margin-top:4px">' + (canAfford ? '✅ 可兑换' : '❌ 积分不足') + '</div>' +
+      '</div>';
+  }
+  itemsHtml += '</div>';
+
   el.innerHTML =
-    '<div style="max-width:460px">' +
-    '<div class="fg"><label>申请返还积分</label>' +
-    '<div class="fr"><input type="number" id="ra" min="1" max="100000" value="100">' +
-    '<button class="btn btn-primary btn-sm" onclick="doRebate()">📤 提交</button></div></div>' +
-    '<p style="font-size:13px;color:var(--text-dim)">当前余额 ' + APP.balance + ' 分 · 审核 24h 内到账</p></div>';
+    '<div style="max-width:600px">' +
+    '<p style="font-size:14px;color:var(--text-dim);margin-bottom:12px">选择要兑换的商品，点击提交申请：</p>' +
+    itemsHtml +
+    '<div style="display:flex;align-items:center;gap:12px;margin-top:16px">' +
+    '<span style="font-size:13px;color:var(--text-dim)" id="rebate-info">当前余额 ' + APP.balance + ' 分 · 请选择商品</span>' +
+    '<button class="btn btn-primary btn-sm" id="rebateBtn" onclick="doRebate()" disabled>📤 提交申请</button>' +
+    '</div>' +
+    '<p style="font-size:12px;color:var(--text-muted);margin-top:8px">审核通过后 24h 内到账</p></div>';
+}
+
+function selectRebate(idx) {
+  // Deselect all
+  for (var i = 0; i < REBATE_ITEMS.length; i++) {
+    var el = document.getElementById('rc_' + i);
+    if (el) el.classList.remove('selected');
+  }
+  // Select clicked
+  var el = document.getElementById('rc_' + idx);
+  if (el) {
+    el.classList.add('selected');
+    selectedRebate = idx;
+    var item = REBATE_ITEMS[idx];
+    var info = document.getElementById('rebate-info');
+    if (info) info.textContent = '已选: ' + item.name + ' (' + item.points + ' 分)';
+    var btn = document.getElementById('rebateBtn');
+    if (btn) btn.disabled = (APP.balance < item.points);
+    if (btn && APP.balance < item.points) {
+      toast('积分不足，无法兑换此商品', 'err');
+    }
+  }
 }
 
 function doRebate() {
-  var inp = document.getElementById('ra');
-  if (!inp) return;
-  var a = parseInt(inp.value);
-  if (!a || a <= 0) { toast('输入有效数量', 'err'); return; }
-  apiCall('POST', '/api/v1/rebate/apply', { userId: UID, amount: a }).then(function(r) {
-    toast('返利申请提交：' + (r.orderId || '').slice(0, 12) + '…', 'ok');
-    loadRebate();
+  if (selectedRebate < 0 || selectedRebate >= REBATE_ITEMS.length) {
+    toast('请先选择要兑换的商品', 'err');
+    return;
+  }
+  var item = REBATE_ITEMS[selectedRebate];
+  if (APP.balance < item.points) {
+    toast('积分不足', 'err');
+    return;
+  }
+  var btn = document.getElementById('rebateBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ 提交中…'; }
+
+  apiCall('POST', '/api/v1/rebate/apply', { userId: UID, amount: item.points }).then(function(r) {
+    toast('🎉 兑换成功！' + item.name, 'ok');
+    showModal('🎁', '兑换成功', item.name + ' 已提交审核，预计24h内到账');
     loadDashboard();
-  }).catch(function() {});
+    loadRebate();
+  }).catch(function() {
+    if (btn) { btn.disabled = false; btn.textContent = '📤 提交申请'; }
+  });
 }
+
+// ========== Prize Data ==========
+var PRIZES = [
+  { name:'10积分返还', type:'POINT_RETURN', value:10, prob:'20%', ico:'🪙' },
+  { name:'50积分返还', type:'POINT_RETURN', value:50, prob:'15%', ico:'💰' },
+  { name:'100积分返还', type:'POINT_RETURN', value:100, prob:'8%', ico:'💎' },
+  { name:'5元优惠券', type:'COUPON', value:500, prob:'4%', ico:'🎫' },
+  { name:'10元优惠券', type:'COUPON', value:1000, prob:'2%', ico:'🎟️' },
+  { name:'手机', type:'PHYSICAL', value:500000, prob:'0.5%', ico:'📱' },
+  { name:'手表', type:'PHYSICAL', value:200000, prob:'0.3%', ico:'⌚' },
+  { name:'谢谢参与', type:'THANKS', value:0, prob:'50%', ico:'😅' },
+  { name:'保底积分50', type:'GUARANTEE', value:50, prob:'保底', ico:'🛡️' },
+];
+
+// ========== Rebate Items ==========
+var REBATE_ITEMS = [
+  { name:'100积分红包', points:100, ico:'🧧', desc:'兑换100积分红包' },
+  { name:'500积分大礼包', points:500, ico:'🎁', desc:'兑换500积分大礼包' },
+  { name:'1000积分豪礼', points:1000, ico:'👑', desc:'兑换1000积分豪礼' },
+  { name:'5元话费券', points:500, ico:'📞', desc:'5元话费充值券' },
+  { name:'10元话费券', points:1000, ico:'📞', desc:'10元话费充值券' },
+  { name:'20元购物卡', points:2000, ico:'🛍️', desc:'20元平台购物卡' },
+];
 
 function label(t) {
   var map = {

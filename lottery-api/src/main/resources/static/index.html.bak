@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Lucky Draw · 抽奖返利</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b1120;
+  --surface: #111827;
+  --card: rgba(17,24,39,.85);
+  --card-border: rgba(255,255,255,.06);
+  --amber: #f59e0b;
+  --amber-light: #fbbf24;
+  --amber-glow: rgba(245,158,11,.25);
+  --teal: #14b8a6;
+  --rose: #f43f5e;
+  --text: #f1f5f9;
+  --text-dim: #64748b;
+  --text-muted: #475569;
+  --radius: 20px;
+  --font-display: 'Archivo Black',sans-serif;
+  --font-body: 'Archivo',sans-serif;
+  --font-mono: 'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  line-height:1.6;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 20% -10%,rgba(245,158,11,.04),transparent),
+    radial-gradient(ellipse 50% 40% at 80% 100%,rgba(20,184,166,.03),transparent);
+}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* 🔷 Header */
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 0 14px;border-bottom:1px solid rgba(255,255,255,.05);
+  margin-bottom:32px;position:relative;
+}
+.logo{
+  font-family:var(--font-display);font-size:22px;letter-spacing:1px;
+  background:linear-gradient(135deg,var(--amber-light),var(--amber));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.logo span{font-family:var(--font-body);font-size:13px;font-weight:400;color:var(--text-dim);-webkit-text-fill-color:var(--text-dim);margin-left:6px}
+nav{display:flex;gap:2px;background:rgba(255,255,255,.03);border-radius:14px;padding:3px}
+nav a{
+  padding:9px 18px;border-radius:11px;text-decoration:none;
+  font-size:13px;font-weight:500;color:var(--text-dim);
+  transition:all .2s;cursor:pointer;
+}
+nav a:hover{color:var(--text);background:rgba(255,255,255,.04)}
+nav a.active{color:var(--amber);background:rgba(245,158,11,.1)}
+
+/* 🔷 Pages */
+.page{display:none;animation:fade .35s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* 🔷 Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:32px}
+@media(max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.stats{grid-template-columns:1fr}}
+.stat{
+  background:var(--card);border:1px solid var(--card-border);
+  border-radius:var(--radius);padding:22px 20px;position:relative;overflow:hidden;
+  transition:all .25s;cursor:default;
+}
+.stat:hover{border-color:rgba(245,158,11,.15);transform:translateY(-2px)}
+.stat .lbl{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-muted);margin-bottom:6px}
+.stat .val{font-family:var(--font-display);font-size:30px;letter-spacing:1px}
+.stat .val.amber{color:var(--amber)}
+.stat .val.teal{color:var(--teal)}
+.stat .val.rose{color:var(--rose)}
+.stat .sub{font-size:12px;color:var(--text-dim);margin-top:2px}
+.stat .shimmer{
+  position:absolute;top:-20px;right:-20px;width:70px;height:70px;
+  border-radius:50%;background:radial-gradient(circle,var(--amber-glow),transparent 70%);
+  pointer-events:none;
+}
+
+/* 🔷 Card */
+.card{
+  background:var(--card);border:1px solid var(--card-border);
+  border-radius:var(--radius);padding:28px;
+  margin-bottom:20px;
+}
+.card h2{
+  font-family:var(--font-display);font-size:18px;letter-spacing:.5px;
+  margin-bottom:20px;display:flex;align-items:center;gap:10px;
+}
+
+/* 🔷 Skeleton loading */
+.sk{background:linear-gradient(90deg,rgba(255,255,255,.03) 25%,rgba(255,255,255,.06) 50%,rgba(255,255,255,.03) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:8px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.sk-h{height:18px;width:60%;margin-bottom:10px}
+.sk-block{height:100px;border-radius:var(--radius)}
+
+/* 🔷 Buttons */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:12px 28px;border-radius:12px;border:none;
+  font-family:var(--font-body);font-size:14px;font-weight:600;
+  cursor:pointer;transition:all .25s;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--amber),#d97706);
+  color:#0b1120;box-shadow:0 4px 16px var(--amber-glow);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px var(--amber-glow)}
+.btn-primary:disabled{opacity:.35;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.btn-secondary{
+  background:rgba(255,255,255,.04);color:var(--text);
+  border:1px solid rgba(255,255,255,.08);
+}
+.btn-secondary:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15)}
+.btn-sm{padding:10px 20px;font-size:13px}
+
+/* 🔷 Sign-in */
+.signin{display:flex;align-items:center;gap:32px;flex-wrap:wrap}
+.signin-info{flex:1;min-width:260px}
+.streak{display:flex;gap:6px;margin:14px 0}
+.sdot{
+  width:34px;height:34px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:600;
+  background:rgba(255,255,255,.04);color:var(--text-muted);
+  border:1px solid rgba(255,255,255,.06);transition:all .3s;
+}
+.sdot.done{background:var(--amber);color:#0b1120;border-color:var(--amber);box-shadow:0 0 10px var(--amber-glow)}
+.sdot.today{background:rgba(245,158,11,.12);color:var(--amber);border-color:rgba(245,158,11,.3);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--amber-glow)}50%{box-shadow:0 0 14px 4px var(--amber-glow)}}
+.signin-cta{text-align:center}
+.badge{display:inline-block;padding:5px 14px;border-radius:20px;font-size:12px;background:rgba(245,158,11,.1);color:var(--amber-light);margin-top:10px}
+
+/* 🔷 Draw */
+.draw{display:flex;flex-direction:column;align-items:center;gap:20px;padding:10px 0}
+.draw-btn{
+  width:150px;height:150px;border-radius:50%;
+  background:conic-gradient(from 0deg,var(--amber),var(--amber-light),var(--amber),#d97706,var(--amber));
+  border:3px solid rgba(245,158,11,.25);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-size:20px;color:#0b1120;
+  transition:all .3s;position:relative;
+  box-shadow:0 0 30px var(--amber-glow),inset 0 0 20px rgba(0,0,0,.15);
+}
+.draw-btn:hover{transform:scale(1.04);box-shadow:0 0 50px var(--amber-glow),inset 0 0 20px rgba(0,0,0,.15)}
+.draw-btn:active{transform:scale(.96)}
+.draw-btn:disabled{animation:spinPulse 1s ease infinite;cursor:not-allowed}
+@keyframes spinPulse{
+  0%{transform:scale(1);box-shadow:0 0 30px var(--amber-glow)}
+  50%{transform:scale(1.05);box-shadow:0 0 60px var(--amber-glow)}
+  100%{transform:scale(1);box-shadow:0 0 30px var(--amber-glow)}
+}
+.draw-btn .l{text-align:center;line-height:1.3}
+.draw-btn .l small{display:block;font-size:11px;font-weight:400;opacity:.7;font-family:var(--font-body)}
+.result{
+  text-align:center;padding:18px 36px;
+  background:rgba(245,158,11,.06);border-radius:var(--radius);
+  border:1px solid rgba(245,158,11,.15);min-width:280px;
+  animation:pop .4s ease;
+}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.result .name{font-family:var(--font-display);font-size:24px;color:var(--amber-light)}
+.result .meta{font-size:13px;color:var(--text-dim);margin-top:2px}
+
+/* 🔷 Table */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{
+  text-align:left;padding:10px 14px;font-size:11px;text-transform:uppercase;
+  letter-spacing:1px;color:var(--text-muted);
+  border-bottom:1px solid rgba(255,255,255,.05);font-weight:500;
+}
+.tbl td{padding:12px 14px;font-size:13px;border-bottom:1px solid rgba(255,255,255,.03)}
+.tbl tr:hover td{background:rgba(255,255,255,.02)}
+.tag{
+  display:inline-block;padding:2px 10px;border-radius:6px;
+  font-size:11px;background:rgba(255,255,255,.05);color:var(--text-dim);
+}
+
+/* 🔷 Form */
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:12px;font-weight:500;color:var(--text-dim);margin-bottom:5px}
+.fg input,.fg select{
+  width:100%;padding:11px 14px;border-radius:10px;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);
+  color:var(--text);font-family:var(--font-body);font-size:14px;
+  transition:border-color .2s;
+}
+.fg input:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-glow)}
+.fr{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+
+/* 🔷 Toast */
+.toast{
+  position:fixed;bottom:24px;right:24px;z-index:999;
+  padding:12px 22px;border-radius:12px;
+  font-size:13px;font-weight:500;
+  transform:translateY(80px);opacity:0;
+  transition:all .35s cubic-bezier(.34,1.56,.64,1);
+  pointer-events:none;
+}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{background:var(--teal);color:#fff}
+.toast.err{background:var(--rose);color:#fff}
+.toast.info{background:var(--amber);color:#0b1120}
+
+/* 🔷 Misc */
+.empty{padding:28px;text-align:center;color:var(--text-dim);font-size:14px}
+.err-box{padding:40px;text-align:center}
+.err-box .icon{font-size:36px;margin-bottom:10px}
+.err-box p{color:var(--text-dim);margin-bottom:14px}
+
+/* Responsive */
+@media(max-width:640px){
+  header{flex-direction:column;gap:12px}
+  nav{flex-wrap:wrap;justify-content:center}
+  .card{padding:20px}
+  .draw-btn{width:130px;height:130px;font-size:18px}
+  .signin{flex-direction:column;text-align:center}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">✦ LUCKY <span>/ 抽奖返利</span></div>
+    <nav>
+      <a onclick="nav('dashboard')" class="active" data-p="dashboard">概览</a>
+      <a onclick="nav('signin')" data-p="signin">签到</a>
+      <a onclick="nav('draw')" data-p="draw">抽奖</a>
+      <a onclick="nav('account')" data-p="account">账户</a>
+      <a onclick="nav('rebate')" data-p="rebate">返利</a>
+    </nav>
+  </header>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Dashboard -->
+  <div class="page active" id="p-dashboard">
+    <div class="stats" id="dash-stats">
+      <div class="stat"><div class="shimmer"></div><div class="lbl">积分余额</div><div class="sk sk-h" style="width:50%"></div></div>
+      <div class="stat"><div class="shimmer"></div><div class="lbl">连续签到</div><div class="sk sk-h" style="width:40%"></div></div>
+      <div class="stat"><div class="shimmer"></div><div class="lbl">保底进度</div><div class="sk sk-h" style="width:55%"></div></div>
+      <div class="stat"><div class="shimmer"></div><div class="lbl">中奖记录</div><div class="sk sk-h" style="width:30%"></div></div>
+    </div>
+    <div class="card"><h2>📋 最新动态</h2><div id="dash-recent"><div class="sk sk-block"></div></div></div>
+  </div>
+
+  <!-- Sign In -->
+  <div class="page" id="p-signin">
+    <div class="card"><h2>📅 每日签到</h2><div id="signin-content"><div class="sk sk-block"></div></div></div>
+  </div>
+
+  <!-- Draw -->
+  <div class="page" id="p-draw">
+    <div class="card"><h2>🎰 幸运抽奖</h2><div id="draw-content"><div class="sk sk-block"></div></div></div>
+  </div>
+
+  <!-- Account -->
+  <div class="page" id="p-account">
+    <div class="card"><h2>💰 积分账户</h2><div id="account-content"><div class="sk sk-block"></div></div></div>
+  </div>
+
+  <!-- Rebate -->
+  <div class="page" id="p-rebate">
+    <div class="card"><h2>🔄 返利兑换</h2><div id="rebate-content"><div class="sk sk-block"></div></div></div>
+  </div>
+</div>
+
+<script>
+// ========== Config ==========
+var UID = 'user_' + Date.now();
+var APP = { balance: 0, streak: 0, signed: false, txs: [] };
+
+function toast(msg, type) {
+  var e = document.getElementById('toast');
+  if (!e) return;
+  e.textContent = msg;
+  e.className = 'toast ' + (type || 'info');
+  requestAnimationFrame(function() { e.classList.add('show'); });
+  setTimeout(function() { e.classList.remove('show'); }, 2800);
+}
+
+// ========== Navigation ==========
+function nav(page) {
+  var pages = document.querySelectorAll('.page');
+  for (var i = 0; i < pages.length; i++) pages[i].classList.remove('active');
+  var links = document.querySelectorAll('nav a');
+  for (var i = 0; i < links.length; i++) links[i].classList.remove('active');
+
+  var el = document.getElementById('p-' + page);
+  var lnk = document.querySelector('nav a[data-p="' + page + '"]');
+  if (el) el.classList.add('active');
+  if (lnk) lnk.classList.add('active');
+  setTimeout(function() { loadPage(page); }, 80);
+}
+
+// ========== API ==========
+function apiCall(method, path, body, timeoutMs) {
+  timeoutMs = timeoutMs || 8000;
+  return new Promise(function(resolve, reject) {
+    var xhr = new XMLHttpRequest();
+    xhr.open(method, path, true);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.timeout = timeoutMs;
+
+    xhr.onload = function() {
+      try {
+        var d = JSON.parse(xhr.responseText);
+        if (d.code === 200) resolve(d.data);
+        else reject(new Error(d.message || '请求失败'));
+      } catch (e) { reject(new Error('解析失败')); }
+    };
+
+    xhr.onerror = function() { reject(new Error('网络错误')); };
+    xhr.ontimeout = function() { reject(new Error('请求超时')); };
+
+    xhr.send(body ? JSON.stringify(body) : null);
+  });
+}
+
+function safeCall(method, path, body, defaultVal) {
+  return apiCall(method, path, body).catch(function() { return defaultVal; });
+}
+
+// ========== Page Load ==========
+function loadPage(page) {
+  safeCall('POST', '/api/v1/user', { userId: UID, nickname: 'User' }, null);
+
+  if (page === 'dashboard') loadDashboard();
+  else if (page === 'signin') loadSignin();
+  else if (page === 'draw') loadDraw();
+  else if (page === 'account') loadAccount();
+  else if (page === 'rebate') loadRebate();
+}
+
+// ========== Dashboard ==========
+function loadDashboard() {
+  Promise.all([
+    safeCall('GET', '/api/v1/account/balance?userId=' + UID, null, { balance: 0 }),
+    safeCall('GET', '/api/v1/signin/status?userId=' + UID, null, { todaySigned: false, consecutiveDays: 0 }),
+    safeCall('GET', '/api/v1/lottery/guarantee/status?userId=' + UID + '&activityId=ACT_TEST_001', null, { currentCount: 0, currentThreshold: 50 }),
+    safeCall('GET', '/api/v1/account/transactions?userId=' + UID + '&limit=5', null, [])
+  ]).then(function(results) {
+    var bal = results[0], si = results[1], gc = results[2], tx = results[3];
+    APP.balance = (bal && bal.balance) || 0;
+    APP.streak = (si && si.consecutiveDays) || 0;
+    APP.signed = (si && si.todaySigned) || false;
+    APP.txs = tx || [];
+
+    var gcText = gc ? gc.currentCount + '/' + gc.currentThreshold : '-';
+    var gcSub = gc ? '距保底 ' + Math.max(0, (gc.currentThreshold || 50) - (gc.currentCount || 0)) + ' 次' : '';
+    var winCount = 0;
+    if (tx && Array.isArray(tx)) {
+      for (var i = 0; i < tx.length; i++) {
+        if (tx[i] && tx[i].type === 'LOTTERY_RETURN') winCount++;
+      }
+    }
+    var signedText = APP.signed ? '今日已签' : '今日未签';
+
+    var el = document.getElementById('dash-stats');
+    if (el) el.innerHTML =
+      '<div class="stat"><div class="shimmer"></div><div class="lbl">积分余额</div><div class="val amber">' + APP.balance + '</div><div class="sub">可用</div></div>' +
+      '<div class="stat"><div class="shimmer"></div><div class="lbl">连续签到</div><div class="val teal">' + APP.streak + '<span style="font-family:var(--font-body);font-size:14px;font-weight:400;color:var(--text-dim)"> 天</span></div><div class="sub">' + signedText + '</div></div>' +
+      '<div class="stat"><div class="shimmer"></div><div class="lbl">保底进度</div><div class="val amber">' + gcText + '</div><div class="sub">' + gcSub + '</div></div>' +
+      '<div class="stat"><div class="shimmer"></div><div class="lbl">中奖记录</div><div class="val rose">' + winCount + '</div><div class="sub">次中奖</div></div>';
+
+    // Transaction table (no nested templates)
+    var r = document.getElementById('dash-recent');
+    if (r) {
+      if (tx && tx.length) {
+        var rows = '';
+        for (var i = 0; i < tx.length; i++) {
+          var t = tx[i];
+          if (!t) continue;
+          var color = t.amount > 0 ? 'var(--teal)' : 'var(--rose)';
+          var sign = t.amount > 0 ? '+' : '';
+          rows += '<tr><td><span class="tag">' + label(t.type) + '</span></td>' +
+            '<td style="color:' + color + '">' + sign + t.amount + '</td>' +
+            '<td style="color:var(--text-dim);font-size:12px">' + fmtTime(t.createdAt) + '</td></tr>';
+        }
+        r.innerHTML = '<table class="tbl"><thead><tr><th>类型</th><th>金额</th><th>时间</th></tr></thead><tbody>' + rows + '</tbody></table>';
+      } else {
+        r.innerHTML = '<p class="empty">暂无交易记录</p>';
+      }
+    }
+  });
+}
+
+// ========== Sign In ==========
+function loadSignin() {
+  safeCall('GET', '/api/v1/signin/status?userId=' + UID, null, { todaySigned: false, consecutiveDays: 0, nextIsBonusDay: false })
+    .then(function(s) {
+      APP.signed = (s && s.todaySigned) || false;
+      APP.streak = (s && s.consecutiveDays) || 0;
+
+      var dots = '';
+      for (var i = 0; i < 7; i++) {
+        var cls = '';
+        if (i < APP.streak) cls = 'done';
+        else if (i === APP.streak && !APP.signed) cls = 'today';
+        var content = i < APP.streak ? '✓' : (i + 1);
+        dots += '<div class="sdot ' + cls + '">' + content + '</div>';
+      }
+
+      var statusText = APP.signed ? '✅ 今日已签到' : '💡 今日未签到';
+      if (s && s.nextIsBonusDay) statusText += '<br>🎉 下次签到双倍积分！';
+      var btnText = APP.signed ? '✓ 已签到' : '☀️ 立即签到';
+      var btnDisabled = APP.signed ? 'disabled' : '';
+
+      var el = document.getElementById('signin-content');
+      if (el) el.innerHTML =
+        '<div class="signin">' +
+        '<div class="signin-info">' +
+        '<p style="color:var(--text-dim);font-size:13px;margin-bottom:6px">签到连续记录</p>' +
+        '<div class="streak">' + dots + '</div>' +
+        '<p style="font-size:13px;color:var(--text-dim)"><br>' + statusText + '</p>' +
+        '</div>' +
+        '<div class="signin-cta">' +
+        '<button class="btn btn-primary" onclick="doSignin()" ' + btnDisabled + '>' + btnText + '</button>' +
+        '<div class="badge">+10 分/次 · 连续5天双倍</div>' +
+        '</div></div>';
+    });
+}
+
+function doSignin() {
+  var b = document.querySelector('#signin-content .btn');
+  if (!b) return;
+  b.disabled = true;
+  b.textContent = '⏳ 签到中...';
+  apiCall('POST', '/api/v1/signin', { userId: UID }).then(function(r) {
+    toast('签到成功 +' + r.pointsEarned + ' 分' + (r.bonusApplied ? ' 🎉双倍!' : ''), 'ok');
+    loadSignin();
+    loadDashboard();
+  }).catch(function(e) {
+    if (b) { b.disabled = false; b.textContent = '☀️ 立即签到'; }
+  });
+}
+
+// ========== Draw ==========
+function loadDraw() {
+  Promise.all([
+    safeCall('GET', '/api/v1/lottery/guarantee/status?userId=' + UID + '&activityId=ACT_TEST_001', null, { currentCount: 0, currentThreshold: 50 }),
+    safeCall('GET', '/api/v1/account/balance?userId=' + UID, null, { balance: 0 })
+  ]).then(function(results) {
+    var gc = results[0], bal = results[1];
+    var el = document.getElementById('draw-content');
+    if (!el) return;
+    el.innerHTML =
+      '<div class="draw">' +
+      '<div class="draw-btn" id="drawBtn" onclick="doDraw()"><span class="l">🎰<small>点击抽奖</small></span></div>' +
+      '<div id="drawRes"></div>' +
+      '<p style="color:var(--text-dim);font-size:13px">消耗 10 分 · 余额 ' + ((bal && bal.balance) || 0) + ' · 保底 ' + ((gc && gc.currentCount) || 0) + '/' + ((gc && gc.currentThreshold) || 50) + '</p>' +
+      '</div>';
+  });
+}
+
+function doDraw() {
+  var btn = document.getElementById('drawBtn');
+  var res = document.getElementById('drawRes');
+  if (!btn || !res) return;
+  btn.disabled = true;
+  var inner = btn.querySelector('.l');
+  if (inner) inner.innerHTML = '🎰<small>抽奖中…</small>';
+  res.innerHTML = '';
+  apiCall('POST', '/api/v1/lottery/draw', { userId: UID, activityId: 'ACT_TEST_001' }).then(function(r) {
+    var meta = label(r.prizeType);
+    if (r.returnPoints > 0) meta += ' · +' + r.returnPoints + ' 积分';
+    if (r.guaranteeHit) meta += '<br>🎉 保底触发';
+    var info = r.guaranteeRemaining >= 0 ? '距保底 ' + r.guaranteeRemaining + ' 次' : '已触发';
+    res.innerHTML =
+      '<div class="result"><div class="name">' + (r.prizeName || '?') + '</div>' +
+      '<div class="meta">' + meta + '</div>' +
+      '<div style="font-size:12px;color:var(--text-muted);margin-top:6px">' + info + '</div></div>';
+    toast('🎉 抽奖完成', 'ok');
+    loadDashboard();
+    loadDraw();
+  }).catch(function(e) {
+    if (btn) btn.disabled = false;
+    if (inner) inner.innerHTML = '🎰<small>点击抽奖</small>';
+    if (e.message === '积分不足' && res) {
+      res.innerHTML = '<div class="result"><div class="name" style="font-size:18px;color:var(--rose)">积分不足</div><div class="meta">先去签到吧</div></div>';
+    }
+  });
+}
+
+// ========== Account ==========
+function loadAccount() {
+  Promise.all([
+    safeCall('GET', '/api/v1/account/balance?userId=' + UID, null, { balance: 0, version: 0 }),
+    safeCall('GET', '/api/v1/account/transactions?userId=' + UID + '&limit=50', null, [])
+  ]).then(function(results) {
+    var bal = results[0], tx = results[1];
+    APP.balance = (bal && bal.balance) || 0;
+
+    var el = document.getElementById('account-content');
+    if (!el) return;
+
+    var html =
+      '<div class="stats" style="margin-bottom:20px;grid-template-columns:1fr 1fr">' +
+      '<div class="stat"><div class="shimmer"></div><div class="lbl">当前余额</div><div class="val amber">' + APP.balance + '</div><div class="sub">版本 ' + ((bal && bal.version) || 0) + '</div></div>' +
+      '<div class="stat"><div class="lbl">总交易</div><div class="val teal">' + ((tx && tx.length) || 0) + '</div><div class="sub">笔流水</div></div></div>';
+
+    if (tx && tx.length) {
+      html += '<table class="tbl"><thead><tr><th>类型</th><th>变动</th><th>前余额</th><th>后余额</th><th>时间</th></tr></thead><tbody>';
+      for (var i = 0; i < tx.length; i++) {
+        var t = tx[i];
+        if (!t) continue;
+        var color = t.amount > 0 ? 'var(--teal)' : 'var(--rose)';
+        var sign = t.amount > 0 ? '+' : '';
+        html += '<tr>' +
+          '<td><span class="tag">' + label(t.type) + '</span></td>' +
+          '<td style="color:' + color + ';font-weight:600">' + sign + t.amount + '</td>' +
+          '<td style="color:var(--text-dim)">' + (t.balanceBefore != null ? t.balanceBefore : '') + '</td>' +
+          '<td style="color:var(--amber)">' + (t.balanceAfter != null ? t.balanceAfter : '') + '</td>' +
+          '<td style="color:var(--text-dim);font-size:12px">' + fmtTime(t.createdAt) + '</td>' +
+          '</tr>';
+      }
+      html += '</tbody></table>';
+    } else {
+      html += '<p class="empty">暂无交易记录</p>';
+    }
+    el.innerHTML = html;
+  });
+}
+
+// ========== Rebate ==========
+function loadRebate() {
+  var el = document.getElementById('rebate-content');
+  if (!el) return;
+  el.innerHTML =
+    '<div style="max-width:460px">' +
+    '<div class="fg"><label>申请返还积分</label>' +
+    '<div class="fr"><input type="number" id="ra" min="1" max="100000" value="100">' +
+    '<button class="btn btn-primary btn-sm" onclick="doRebate()">📤 提交</button></div></div>' +
+    '<p style="font-size:13px;color:var(--text-dim)">当前余额 ' + APP.balance + ' 分 · 审核 24h 内到账</p></div>';
+}
+
+function doRebate() {
+  var inp = document.getElementById('ra');
+  if (!inp) return;
+  var a = parseInt(inp.value);
+  if (!a || a <= 0) { toast('输入有效数量', 'err'); return; }
+  apiCall('POST', '/api/v1/rebate/apply', { userId: UID, amount: a }).then(function(r) {
+    toast('返利申请提交：' + (r.orderId || '').slice(0, 12) + '…', 'ok');
+    loadRebate();
+    loadDashboard();
+  }).catch(function() {});
+}
+
+function label(t) {
+  var map = {
+    SIGN_IN: '签到', LOTTERY_COST: '抽奖消耗', LOTTERY_RETURN: '中奖返还',
+    REBATE_IN: '返利到账', REBATE_REFUND: '返利退回',
+    POINT_RETURN: '积分返还', THANKS: '谢谢参与', COUPON: '优惠券',
+    PHYSICAL: '实物', GUARANTEE: '保底奖励'
+  };
+  return map[t] || t;
+}
+
+function fmtTime(d) {
+  if (!d) return '';
+  try { return new Date(d).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+  catch (e) { return ''; }
+}
+
+// ========== Init ==========
+nav('dashboard');
+</script>
+</body>
+</html>
